@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TimeNest — критика v2 (после shell / GTD purge)</title>
+  <style>
+    :root {
+      --bg: #f4ebe0;
+      --card: #fffaf4;
+      --ink: #2a1f18;
+      --muted: #8a7262;
+      --line: rgba(196, 106, 56, 0.22);
+      --fox: #e8955a;
+      --fox-deep: #c46a38;
+      --ok: #3d7a4a;
+      --warn: #b8860b;
+      --bad: #a84838;
+      --soft: rgba(232, 149, 90, 0.14);
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+      --radius: 14px;
+      --shadow: 0 10px 36px rgba(90, 50, 20, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(232, 149, 90, 0.18), transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, rgba(196, 106, 56, 0.1), transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .wrap { max-width: 48rem; margin: 0 auto; }
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fox-deep);
+      background: var(--soft);
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.55rem, 4vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 1rem; }
+    .meta {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .meta span {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      background: rgba(255,255,255,0.5);
+    }
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+    @media (max-width: 640px) { .grades { grid-template-columns: 1fr; } }
+    .grade {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: #fff;
+    }
+    .grade b {
+      display: block;
+      font-size: 1.5rem;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+      color: var(--fox-deep);
+    }
+    .grade small { color: var(--muted); font-size: 0.8rem; }
+    .delta {
+      display: inline-block;
+      margin-left: 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+    .delta.down { color: var(--bad); }
+    .delta.flat { color: var(--muted); }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.5rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    h2 { margin: 0 0 0.85rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+    h3 { margin: 1.1rem 0 0.45rem; font-size: 0.98rem; }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    ul, ol { margin: 0 0 0.75rem; padding-left: 1.2rem; }
+    li { margin: 0.3rem 0; }
+    .lead {
+      font-size: 1.05rem;
+      border-left: 3px solid var(--fox);
+      padding-left: 0.85rem;
+    }
+    .good { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 0.5rem 0 0.25rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .prio {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--fox-deep);
+    }
+    .prio.p0 { background: rgba(168, 72, 56, 0.12); color: var(--bad); }
+    .prio.p1 { background: rgba(184, 134, 11, 0.15); color: #8a6500; }
+    .prio.p2 { background: rgba(61, 122, 74, 0.12); color: var(--ok); }
+    .box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+    .box strong { color: var(--fox-deep); }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(0,0,0,0.05);
+      padding: 0.05em 0.3em;
+      border-radius: 4px;
+    }
+    .status {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      margin-right: 0.35rem;
+    }
+    .status.done { background: rgba(61,122,74,0.15); color: var(--ok); }
+    .status.partial { background: rgba(184,134,11,0.15); color: #8a6500; }
+    .status.open { background: rgba(168,72,56,0.12); color: var(--bad); }
+    .checklist label {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed var(--line);
+      cursor: pointer;
+    }
+    .checklist label:last-child { border-bottom: 0; }
+    .checklist input { margin-top: 0.3rem; }
+    footer.note {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Внутренняя критика · v2 · 2026-07</div>
+      <h1>TimeNest — честный повторный разбор</h1>
+      <p class="sub">
+        Не «ты молодец». Не «всё плохо». Срез после GTD-архива, shell v2, Today-loop, skins, delete books.
+        Сравнение с review v1: что закрыли, что всё ещё жжёт.
+      </p>
+      <div class="meta">
+        <span>App: TimeNest · 2.5/8</span>
+        <span>Стек: static HTML/JS · localStorage + IDB</span>
+        <span>Сравни: docs/timenest-review.html</span>
+      </div>
+      <div class="grades">
+        <div class="grade">
+          <b>A− <span class="delta">↑ с B+</span></b>
+          <small>Личная лаборатория с характером</small>
+        </div>
+        <div class="grade">
+          <b>C+ <span class="delta">↑ с C</span></b>
+          <small>Как «продукт показать чужому»</small>
+        </div>
+        <div class="grade">
+          <b>B− <span class="delta">↑ с C+</span></b>
+          <small>Инженерная гигиена</small>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Вердикт в одном абзаце</h2>
+      <p class="lead">
+        TimeNest <strong>перестал быть двумя приложениями в одном репо</strong> и наконец получил
+        <strong>дверь «Сейчас»</strong>. Это уже не музей фич — ближе к инструменту с лисой.
+        Но он всё ещё <strong>перегружен комнатами</strong>, <strong>без полного бэкапа жизни</strong>
+        и с <strong>читалкой размером с отдельный продукт</strong>. Книги + app-25 ≈ полкодовой базы;
+        CSS — ещё один «второй мозг». Главный риск больше не dead GTD, а <em>расползание без жёсткого недельного контура</em>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Что изменилось с v1 (scorecard)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Было в v1</th>
+            <th>Сейчас</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dead GTD stack в live</td>
+            <td><span class="status done">Сделано</span> <code>archive/gtd-legacy/</code>, live = app-25</td>
+            <td class="good">✓</td>
+          </tr>
+          <tr>
+            <td>Нет «что делать за 30 сек»</td>
+            <td><span class="status partial">Частично</span> shell v2 + Today/Сейчас + goal chip + More</td>
+            <td class="warn">~</td>
+          </tr>
+          <tr>
+            <td>Скины / режимы</td>
+            <td><span class="status done">Сделано</span> minifox / minimal / full / library / den</td>
+            <td class="good">✓</td>
+          </tr>
+          <tr>
+            <td>Full backup/export life data</td>
+            <td><span class="status open">Открыто</span> только feedback JSON + книги локально</td>
+            <td class="bad">✗</td>
+          </tr>
+          <tr>
+            <td>Weekly cube / monster report</td>
+            <td><span class="status open">Открыто</span> day stats есть, недели 2.5/8 — нет</td>
+            <td class="bad">✗</td>
+          </tr>
+          <tr>
+            <td>Health roast → CTA в Day</td>
+            <td><span class="status open">Открыто</span> роаст есть, one-tap task — нет</td>
+            <td class="bad">✗</td>
+          </tr>
+          <tr>
+            <td>Books: scope / delete / catalog</td>
+            <td><span class="status partial">Частично</span> delete/hide, catalog FB2 починен; вес тот же</td>
+            <td class="warn">~</td>
+          </tr>
+          <tr>
+            <td>Пиратский/грязный FB2</td>
+            <td><span class="status open">Факт</span> Bishop открывается; хвост Синсеро в файле</td>
+            <td class="warn">!</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="box">
+        <strong>Итог прогресса:</strong> P0 «убить dual-app» — закрыт. P1 «Today» — вчерне есть.
+        Самый дорогой незакрытый P0 теперь один: <strong>export/import всей жизни</strong>.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Что реально хорошо (не лесть)</h2>
+      <ol>
+        <li>
+          <strong>Spine 2.5/8 жив</strong> — цели, кубики, монстры, ресурсы, фокус, «готов».
+          Это лучше 90% todo-клонов с «приоритетами».
+        </li>
+        <li>
+          <strong>Shell v2</strong> — topbar, companion strip, primary tabs + More, outfit dialog, focus immersion.
+          Появление «двери» — правильный продуктовый ход.
+        </li>
+        <li>
+          <strong>Senko</strong> — не декорация: голос, outfits, health roast, idle ticks.
+          Единственная причина, почему это не «ещё один tracker».
+        </li>
+        <li>
+          <strong>Books</strong> — FB2/EPUB/PDF/…, TOC, bookmarks, immersive. Серьёзный hobby-reader.
+          (И одновременно стратегическая ловушка — см. §5.)
+        </li>
+        <li>
+          <strong>Local-only + privacy</strong> — осознанный tradeoff. Нет SaaS-галлюцинаций.
+        </li>
+        <li>
+          <strong>Гигиена v2</strong> — GTD в archive, lean i18n, skins как режимы, delete книг, catalog → реальный FB2.
+        </li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>4. Что слабо / опасно сейчас</h2>
+
+      <h3 class="bad">4.1 Нет единого backup «всей жизни»</h3>
+      <p>
+        Состояние размазано: <code>timenest.v1</code>, books meta/progress/bookmarks/prefs/IDB, senko outfit,
+        skin, theme, lang, feedback… <strong>Clear site data = похороны</strong>.
+        Feedback export — пластырь. Нужен один JSON (и опционально zip с файлами книг).
+      </p>
+
+      <h3 class="bad">4.2 Нет недельного контура 2.5/8</h3>
+      <p>
+        День закрывается кубиками. Неделя — нет.
+        Без «куда ушли кубики / какие монстры сожрали неделю» списки создают ощущение движения без обратной связи.
+        Health уже умеет week avgs — день/цели отстают.
+      </p>
+
+      <h3 class="warn">4.3 Surface area всё ещё музей</h3>
+      <p>
+        9 панелей: Today, Focus, Day, Guide, Goals, Monsters, Resources, Books, Condition.
+        More прячет вторичное, но <strong>вторичное не умерло</strong> — оно ждёт в шкафу.
+        Monsters / Resources / Guide редко должны быть «комнатами» — скорее блоки внутри Day/Goals.
+      </p>
+
+      <h3 class="warn">4.4 CSS debt: style.css + skin overrides + shell</h3>
+      <p>
+        ~3.5k строк <code>style.css</code> + shell + куча <code>html[data-skin=…]</code> правил, которые shell
+        потом перебивает <code>!important</code>. Работает, но это <strong>война слоёв</strong>, не дизайн-система.
+        Следующий UI-тюнинг будет дороже, чем кажется.
+      </p>
+
+      <h3 class="warn">4.5 Books ≈ второй продукт</h3>
+      <p>
+        <code>books.js</code> ~1.9k строк + formats + vendor pdf/jszip.
+        Для time-app это либо:
+      </p>
+      <ul>
+        <li><strong>гордый второй режим</strong> (skin Library — уже намёк), или</li>
+        <li><strong>балласт</strong>, который съест любой «простой» рефактор.</li>
+      </ul>
+      <p>Сейчас статус: «оба сразу». Так долго не живут.</p>
+
+      <h3 class="warn">4.6 Senko: bite без CTA</h3>
+      <p>
+        Health roast смешной. После «сон — мусор» нужен one-tap:
+        «+25 блок на сон / прогулку» или «задача в Day». Иначе — ambient shame.
+      </p>
+
+      <h3 class="warn">4.7 Контент-этика / catalog hygiene</h3>
+      <p>
+        Bishop FB2 — легальный <em>текст перевода</em> в пиратской/агентской упаковке + хвост другой книги.
+        Catalog починен. Файл — нет. Для личного use ок; раздавать репо с книгами — нет.
+      </p>
+
+      <h3>4.8 Engineering nitpicks (не P0, но копятся)</h3>
+      <ul>
+        <li><code>app-25.js</code> — god-module: UI + domain + timer + condition bind.</li>
+        <li>Нет тестов вообще (ожидаемо для hobby; больно при backup/import).</li>
+        <li>PWA/manifest есть, offline-first story не дожата (нужен http.server / path).</li>
+        <li>i18n dual files — лучше, чем fat backup, но keys всё ещё ручной квест.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Архитектурный снимок (факты)</h2>
+      <table>
+        <thead>
+          <tr><th>Артефакт</th><th>Масштаб</th><th>Заметка</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>js/app-25.js</code></td><td>~1.7k LOC</td><td>Ядро 2.5/8</td></tr>
+          <tr><td><code>js/books.js</code></td><td>~1.9k LOC</td><td>Больше ядра</td></tr>
+          <tr><td><code>css/style.css</code></td><td>~3.5k LOC</td><td>Главный долг UI</td></tr>
+          <tr><td><code>css/shell.css</code></td><td>~0.5k LOC</td><td>Новый слой, конфликтует со skins</td></tr>
+          <tr><td><code>index.html</code></td><td>~0.8k LOC</td><td>9 panels, 19 scripts</td></tr>
+          <tr><td>Storage keys</td><td>13+</td><td>Нет unified export</td></tr>
+          <tr><td>Bundled books</td><td>2 PDF + 1 FB2</td><td>catalog OK</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>6. Highest-ROI сейчас (новый порядок)</h2>
+      <table>
+        <thead>
+          <tr><th>Prio</th><th>Действие</th><th>Почему</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="prio p0">P0</span></td>
+            <td><strong>Export / import всего</strong> (state + books meta; blobs optional zip)</td>
+            <td>Единственный реальный риск потери месяцев жизни</td>
+          </tr>
+          <tr>
+            <td><span class="prio p0">P0</span></td>
+            <td><strong>Weekly review 2.5/8</strong> — кубики, blocks, monsters, goal streak</td>
+            <td>Закрывает философию продукта; без этого — дневник задач</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>Health roast → <strong>Add to Day</strong> one-tap</td>
+            <td>Senko из шутки → рычаг</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>Схлопнуть комнаты: Monsters+Resources → Day/Goals; Guide → drawer</td>
+            <td>Меньше «мёртвых дверей» в More</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>CSS: tokens + убрать legacy skin layout (оставить accents)</td>
+            <td>Иначе каждый UI-PR — лотерея !important</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>Обрезать хвост Bishop FB2 / заменить легальным EPUB</td>
+            <td>Гигиена контента, не feature</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>PWA install path + offline shell</td>
+            <td>Меньше «где мой python -m http.server»</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>Split app-25 (timer / day / goals modules)</td>
+            <td>Только после backup — иначе рефактор в пустоту</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>7. Стратегический вопрос (тот же, жёстче)</h2>
+      <p>
+        <strong>Ты открываешь TimeNest, чтобы менять поведение, или чтобы играть с лисой и книгами?</strong>
+      </p>
+      <ul>
+        <li>
+          <strong>Поведение</strong> → P0 backup + week review; схлопнуть 2–3 панели;
+          books = secondary skin Library.
+        </li>
+        <li>
+          <strong>Игра / den</strong> → честно: Senko + books + outfits — ядро;
+          2.5/8 остаётся каркасом, но не вырезай душу ради «productivity purity».
+        </li>
+      </ul>
+      <p>
+        Shell v2 и skins уже позволяют <em>оба режима</em>. Опасность — строить третье «ещё и …»
+        без выбора, какой режим ты реально живёшь утром.
+      </p>
+      <div class="box">
+        <strong>Правило:</strong> если фича не попадает ни в утренний Today-loop, ни в weekly review,
+        ни в Senko-момент — ей место в archive, не в More.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>8. Чеклист решения (отметь)</h2>
+      <div class="checklist">
+        <label><input type="checkbox" /> Full backup/restore важнее новых фич</label>
+        <label><input type="checkbox" /> Хочу weekly cube/monster report</label>
+        <label><input type="checkbox" /> Health roast должен кидать задачу в Day</label>
+        <label><input type="checkbox" /> Схлопнуть Monsters/Resources/Guide</label>
+        <label><input type="checkbox" /> Books — core (оставляем жирную читалку)</label>
+        <label><input type="checkbox" /> Books — secondary (урезать форматы позже)</label>
+        <label><input type="checkbox" /> Почистить FB2 Bishop (отрезать хвост)</label>
+        <label><input type="checkbox" /> CSS cleanup / design tokens</label>
+        <label><input type="checkbox" /> PWA / installable offline</label>
+        <label><input type="checkbox" /> Mobile-first pass — реальный приоритет</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>9. Рекомендуемый следующий билд (только три вещи)</h2>
+      <ol>
+        <li><strong>Backup everything</strong> — одна кнопка Export / Import JSON (+ опционально books zip).</li>
+        <li><strong>Week review card</strong> — 7 дней кубиков, top monsters, goal met streak, 1 insight от Senko.</li>
+        <li><strong>Roast → Day CTA</strong> — минимальный мост health → action.</li>
+      </ol>
+      <p style="margin-top:0.75rem;color:var(--muted);font-size:0.92rem">
+        Не «ещё один skin». Не «ещё один формат книги». Не «ещё мудрость».
+        Эти три закрывают <em>страх потери</em>, <em>смысл 2.5/8</em> и <em>полезность лисы</em>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>10. Тонкий комплимент (заслуженный)</h2>
+      <p>
+        Мало кто доводит личный tool до состояния, где можно сказать:
+        «есть философия, есть companion, есть reader, есть shell, legacy отрезан».
+        Ты уже прошёл фазу «хаотичный dump». Сейчас фаза другая —
+        <strong>выбрать, что TimeNest делает по понедельникам в 9:00</strong>, и защитить это backup’ом.
+      </p>
+    </section>
+
+    <footer class="note">
+      TimeNest review v2 · local only · открой в браузере<br />
+      <code>time-nest/docs/timenest-review-v2.html</code>
+      · v1: <code>docs/timenest-review.html</code>
+    </footer>
+  </div>
+</body>
+</html>

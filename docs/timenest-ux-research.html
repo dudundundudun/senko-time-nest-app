@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TimeNest — UI/UX research & redesign direction</title>
+  <style>
+    :root {
+      --bg: #0f0e0d;
+      --card: #1a1714;
+      --ink: #f3ebe3;
+      --muted: #a89484;
+      --line: rgba(232, 149, 90, 0.22);
+      --fox: #e8955a;
+      --fox-dim: rgba(232, 149, 90, 0.14);
+      --ok: #7dba8c;
+      --font: "Segoe UI", system-ui, sans-serif;
+      --mono: ui-monospace, Consolas, monospace;
+      --r: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(900px 400px at 20% -10%, rgba(232,149,90,0.12), transparent),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .wrap { max-width: 48rem; margin: 0 auto; }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .eyebrow {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--fox);
+      margin-bottom: 0.5rem;
+    }
+    h1 { margin: 0 0 0.4rem; font-size: 1.75rem; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; color: var(--fox); }
+    h3 { margin: 1rem 0 0.4rem; font-size: 0.95rem; }
+    p, li { color: #e8dfd6; }
+    .muted { color: var(--muted); }
+    .lead {
+      border-left: 3px solid var(--fox);
+      padding-left: 0.85rem;
+      margin: 0.75rem 0;
+    }
+    ul, ol { padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      padding: 0.15rem 0.45rem; border-radius: 999px; background: var(--fox-dim); color: var(--fox);
+    }
+    .wire {
+      font-family: var(--mono); font-size: 0.78rem; line-height: 1.45;
+      background: #0c0b0a; border: 1px solid var(--line); border-radius: 10px;
+      padding: 1rem; white-space: pre; overflow-x: auto; color: #d4c4b4;
+    }
+    .ok { color: var(--ok); }
+    .refs { font-size: 0.82rem; color: var(--muted); }
+    .refs a { color: var(--fox); }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">UI / UX research · product-specific</div>
+      <h1>How TimeNest should feel</h1>
+      <p class="muted" style="margin:0">
+        Research synthesis for a local time app with a companion, a daily loop, and deep tools (books, health, monsters).
+        Not generic SaaS advice — mapped to what you already built.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>1. What the research keeps repeating</h2>
+      <p class="lead">
+        Successful productivity apps win by <strong>reducing cognitive load on open</strong>, not by showing every capability.
+        Focus / planner products that people stick with look calm, aesthetic, and almost “empty” at first glance — then grow with the user.
+      </p>
+      <ul>
+        <li><strong>Progressive disclosure</strong> (NN/g, IxDF): show only the few things needed now; advanced tools one click deeper. Your skins already aim at this — the full shell still fights it. <span class="refs">(<a href="https://www.nngroup.com/articles/progressive-disclosure/">Nielsen</a>)</span></li>
+        <li><strong>One primary action</strong> on the home surface: start focus / check a task. Secondary actions (settings, how many, full day) must not compete visually.</li>
+        <li><strong>Calm / low visual noise</strong>: dark modes that use soft charcoal (not pure black), one accent, fewer borders and glows. Good for long sessions. <span class="refs">(<a href="https://www.eleken.co/blog-posts/dark-mode-ui">Dark mode principles</a>)</span></li>
+        <li><strong>Focus mode pattern</strong>: when the timer runs, hide almost everything else (you partially do this for books; do it for Focus too).</li>
+        <li><strong>Habit / streak as quiet status</strong>, not a second dashboard. Streaks work as small accountability, not another card.</li>
+        <li><strong>Aesthetic planners</strong> people love are often boring under the hood: list + timer + date. Personality (Senko) is the differentiator — UI should not compete with her.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Diagnosis of current TimeNest UI</h2>
+      <table>
+        <thead><tr><th>Issue</th><th>UX principle violated</th><th>User effect</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Many equal cards on one screen (goal + tabs + panel + Senko chrome)</td>
+            <td>Visual hierarchy / single focus</td>
+            <td>Don’t know where to look first</td>
+          </tr>
+          <tr>
+            <td>9 tabs always visible in full skins</td>
+            <td>Progressive disclosure</td>
+            <td>App feels like a control panel, not a ritual</td>
+          </tr>
+          <tr>
+            <td>Senko + full outfit UI always large</td>
+            <td>Companion as support, not co-app</td>
+            <td>Half the viewport is “character editor”</td>
+          </tr>
+          <tr>
+            <td>Skins change density but not a single system</td>
+            <td>Design system consistency</td>
+            <td>Each skin feels like a different product</td>
+          </tr>
+          <tr>
+            <td>TODAY’S CUBES GOAL always on top</td>
+            <td>Context vs action</td>
+            <td>Status bar competes with “do this now”</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:0.85rem;margin-bottom:0">
+        You’re not wrong for wanting minimal + waifu: research supports <strong>calm task UI + strong character bond</strong>. The bug is stacking both at full size with a status dashboard.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>3. Recommended model: Hub + companion strip</h2>
+      <p>One layout language for the whole app. Skins only change <em>emphasis and home</em>, not fundamental geometry.</p>
+
+      <h3>Desktop (default)</h3>
+      <div class="wire">┌──────────────────────────────────────────────┐
+│ 🦊 TimeNest    2.5/8 · streak 3    skin · RU │  ← thin top bar only
+├──────────────────────────────────────────────┤
+│  [Senko avatar]  short line…        [more ▾] │  ← companion STRIP (not full column)
+├──────────────────────────────────────────────┤
+│  ○ Today  ·  Focus  ·  Day      ·  ··· more  │  ← 3–4 primary nav
+├──────────────────────────────────────────────┤
+│                                              │
+│   MAIN STAGE (one panel, full width)         │
+│   Today = assert + list + START              │
+│                                              │
+│   Status 0/3 as small chip, not a whole card │
+│                                              │
+└──────────────────────────────────────────────┘</div>
+
+      <h3>Rules</h3>
+      <ol>
+        <li><strong>One main stage</strong> — never goal card + panel both screaming.</li>
+        <li><strong>Senko as strip or corner</strong> — always visible in “with waifu” skins; full gallery only under “More → Outfits”.</li>
+        <li><strong>Nav max 4 primary</strong> — Today, Focus, Day, More (Goals, Monsters, Resources, Health, Books, Help, Skin).</li>
+        <li><strong>Primary CTA always one</strong> — on Today: START; on Focus: pause/reset only.</li>
+        <li><strong>Progressive panels</strong> — Day holds blocks/audit; power tools stay one click in More.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>4. Visual system (one system, all skins)</h2>
+      <table>
+        <thead><tr><th>Token</th><th>Suggestion</th></tr></thead>
+        <tbody>
+          <tr><td>Background</td><td>Warm near-black <code>#12100e</code>, not pure black</td></tr>
+          <tr><td>Surface</td><td>One card elevation, subtle border, almost no multi-glow</td></tr>
+          <tr><td>Accent</td><td>Fox orange only for primary CTA + active tab + Senko moments</td></tr>
+          <tr><td>Type</td><td>Less ALL CAPS section titles; sentence case feels calmer for a “den”</td></tr>
+          <tr><td>Density</td><td>Comfortable padding; fewer nested cards</td></tr>
+          <tr><td>Motion</td><td>Soft fade for Senko line; no flashy chrome</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:0.75rem;margin-bottom:0">
+        Dark mode for focus tools is right. Keep light mode, but don’t maintain two totally different personalities.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>5. What to do with skins (cleaner idea)</h2>
+      <p>Today skins re-layout the whole app → hard to maintain. Better model:</p>
+      <ul>
+        <li><strong>Mode</strong> = home behavior: Daily loop · Full map · Reading · Health-first</li>
+        <li><strong>Companion</strong> = off · mini (top strip) · full (side stage)</li>
+        <li><strong>Theme</strong> = light · dark (already)</li>
+      </ul>
+      <p>
+        Example: <span class="pill">Daily + mini Senko + dark</span> = what you want most days.<br />
+        <span class="pill">Full + full Senko + dark</span> = play / customize outfits.<br />
+        <span class="pill">Reading + mini Senko</span> = books season.
+      </p>
+      <p class="muted" style="margin-bottom:0">Same skeleton; three toggles instead of five conflicting “skins.”</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Screen-by-screen (target UX)</h2>
+      <h3>Today (home)</h3>
+      <ul>
+        <li>Assertation as the only large text</li>
+        <li>Task list (mine), one add field</li>
+        <li>Optional one-line block summary</li>
+        <li>Huge START (duration chips secondary)</li>
+        <li>Chip: <code>0/3</code> — not a full “Today’s cubes goal” card</li>
+      </ul>
+      <h3>Focus</h3>
+      <ul>
+        <li>Timer + current task name only</li>
+        <li>Senko line can stay; hide tabs or collapse chrome while running</li>
+      </ul>
+      <h3>Day</h3>
+      <ul>
+        <li>Cubes stats compact row</li>
+        <li>Tasks + blocks; audit in a collapsed section</li>
+      </ul>
+      <h3>More</h3>
+      <ul>
+        <li>Goals, Monsters, Resources, Health, Books, Help, Outfits, Skin/mode</li>
+      </ul>
+      <h3>Senko</h3>
+      <ul>
+        <li>Default: top strip (avatar + 1–2 lines)</li>
+        <li>Tap avatar → expand outfits / SFW (modal or drawer)</li>
+        <li>Never both full outfit editor and full task UI unless user chooses Full companion</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7. Priority redesign steps (if we implement)</h2>
+      <ol>
+        <li><span class="pill">P0</span> <strong>Unify shell</strong> — thin top bar + companion strip + primary nav + one stage</li>
+        <li><span class="pill">P0</span> <strong>Collapse goal card</strong> into chip on Today; full goal settings in Day/Settings</li>
+        <li><span class="pill">P1</span> <strong>Outfit gallery → drawer</strong> on avatar click</li>
+        <li><span class="pill">P1</span> <strong>More menu</strong> for secondary tabs</li>
+        <li><span class="pill">P1</span> <strong>Focus immersion</strong> while timer runs</li>
+        <li><span class="pill">P2</span> Replace multi-skin CSS forks with mode × companion × theme tokens</li>
+        <li><span class="pill">P2</span> Mobile: bottom nav Today | Focus | Day | More; companion strip on top</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>8. Honest take for TimeNest specifically</h2>
+      <p>
+        Your product soul is: <strong>fox wife + honest time cubes</strong>. UI should feel like a
+        <em>quiet den with one clear ritual</em>, not a productivity cockpit with a mascot bolted on.
+      </p>
+      <ul>
+        <li class="ok">Keep: daily loop, Senko personality, skins as moods, dark fox palette</li>
+        <li>Change: hierarchy (action over chrome), companion size default, tab count</li>
+        <li>Stop: full-width goal dashboard + full Senko stage + full panel all at once</li>
+      </ul>
+      <p class="muted" style="margin-bottom:0">
+        Best reference vibes (not clones): calm focus timers + habit apps’ empty home + your own waifu energy as the emotional layer.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>9. Suggested decision</h2>
+      <p>If you agree with this research, the next build should be a <strong>shell redesign</strong>, not another feature:</p>
+      <ol>
+        <li>Companion strip (top) + More menu + goal-as-chip</li>
+        <li>Today full-width as the only “hero”</li>
+        <li>Outfits behind avatar</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Say the word and we implement that shell as the new default (with Full companion still available).</p>
+    </section>
+
+    <footer>
+      TimeNest UX research · local doc<br />
+      <code>docs/timenest-ux-research.html</code>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#e8955a" id="metaThemeColor" />
+  <meta name="description" content="TimeNest 2.5/8 — цели, ресурсы, кубики времени, монстры. Со Сэнко." />
+  <title>TimeNest · 2.5/8</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("timenest.theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        var l = localStorage.getItem("timenest.lang") || "ru";
+        document.documentElement.lang = l === "ru" ? "ru" : "en";
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/shell.css" />
+</head>
+<body class="shell-v2">
+  <div class="app-shell">
+    <!-- Thin global top bar -->
+    <header class="topbar shell-topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true" title="Senko">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 20c-1-12 6-16 10-6l-2 8-8-2z" fill="#fff6ec"/>
+            <path d="M36 20c1-12-6-16-10-6l2 8 8-2z" fill="#fff6ec"/>
+            <path d="M14 18c0-8 4-11 7-4l-1.5 6-5.5-2z" fill="#f0a66e"/>
+            <path d="M34 18c0-8-4-11-7-4l1.5 6 5.5-2z" fill="#f0a66e"/>
+            <path d="M15.5 14.5c0-3 1.5-4.5 3-1.5" fill="#f5d0c0"/>
+            <path d="M32.5 14.5c0-3-1.5-4.5-3-1.5" fill="#f5d0c0"/>
+            <ellipse cx="24" cy="28" rx="13" ry="12" fill="#fff6ec"/>
+            <path d="M14 24c3-6 7-8 10-7 3-1 7 1 10 7" fill="#f0a66e" opacity="0.95"/>
+            <path d="M18 22c2-3 4-4 6-3.5 2-0.5 4 0.5 6 3.5" fill="#e8955a"/>
+            <ellipse cx="19.2" cy="28" rx="1.7" ry="2.1" fill="#3d2c22"/>
+            <ellipse cx="28.8" cy="28" rx="1.7" ry="2.1" fill="#3d2c22"/>
+            <circle cx="19.7" cy="27.3" r="0.55" fill="#fff"/>
+            <circle cx="29.3" cy="27.3" r="0.55" fill="#fff"/>
+            <ellipse cx="24" cy="31.2" rx="1.35" ry="1" fill="#e08b55"/>
+            <path d="M21.2 33.2c1.1 1.5 4.5 1.5 5.6 0" stroke="#c46a38" stroke-width="1.15" stroke-linecap="round"/>
+            <ellipse cx="15.5" cy="31" rx="2.2" ry="1.6" fill="#f0a66e" opacity="0.55"/>
+            <ellipse cx="32.5" cy="31" rx="2.2" ry="1.6" fill="#f0a66e" opacity="0.55"/>
+          </svg>
+        </span>
+        <div>
+          <h1>TimeNest</h1>
+          <p class="brand-sub" id="todayLabel">2.5/8</p>
+        </div>
+      </div>
+      <div class="top-pills">
+        <button type="button" class="goal-chip" id="goalChip" title="Daily goal">
+          <span class="goal-chip-label" data-i18n="goal.chipLabel">Today</span>
+          <span class="goal-chip-val" id="goalChipText">0/3</span>
+        </button>
+        <div class="streak-pill" id="streakPill" title="streak">
+          <span>🔥</span><span id="streakCount">0</span>
+        </div>
+        <label class="skin-select-wrap" data-i18n-title="skin.pickerTitle" title="App skin">
+          <span class="skin-select-icon" aria-hidden="true">◇</span>
+          <select id="skinSelect" aria-label="Skin"></select>
+        </label>
+        <button type="button" class="theme-toggle" id="langToggle" data-i18n-title="lang.toggleTitle">
+          <span id="langToggleLabel" data-i18n="lang.toggle">EN</span>
+        </button>
+        <button type="button" class="theme-toggle" id="themeToggle"><span id="themeToggleIcon">◐</span></button>
+      </div>
+    </header>
+
+    <!-- Companion: strip (default) or full stage via data-companion -->
+    <aside class="senko-stage card" id="companionCard" aria-label="Сэнко">
+      <button type="button" class="senko-avatar-btn" id="outfitOpenBtn" data-i18n-title="outfit.openTitle" title="Outfits">
+        <div class="senko-portrait-wrap">
+          <img id="companionImg" class="companion-img" src="icons/senko/cute.png" alt="Сэнко" />
+          <div class="senko-glow" aria-hidden="true"></div>
+        </div>
+      </button>
+      <div class="companion-body">
+        <div class="companion-name-row">
+          <div class="companion-name" data-i18n="companion.name">Сэнко</div>
+          <span class="outfit-label" id="outfitLabel">—</span>
+          <button type="button" class="btn ghost btn-sm senko-outfits-link" id="outfitOpenBtn2" data-i18n="outfit.open">Outfits</button>
+        </div>
+        <p class="companion-line" id="companionLine" data-i18n="senko.defaultLine">Куда плывём?</p>
+      </div>
+    </aside>
+
+    <!-- Outfit drawer (opened from avatar) -->
+    <dialog id="outfitDrawer" class="outfit-dialog">
+      <div class="dialog-form outfit-drawer-form">
+        <div class="more-drawer-head">
+          <h3 data-i18n="outfit.drawerTitle">Senko · outfits</h3>
+          <button type="button" class="btn ghost btn-sm" id="outfitDrawerClose">×</button>
+        </div>
+        <p class="muted tiny" id="outfitDrawerLabel"></p>
+        <div class="outfit-bar" id="outfitBar" role="listbox"></div>
+        <div class="senko-actions">
+          <button type="button" class="btn ghost" id="outfitPrev">‹</button>
+          <button type="button" class="btn primary" id="outfitRandom" data-i18n="outfit.surprise">Случайный</button>
+          <button type="button" class="btn ghost" id="outfitNext">›</button>
+        </div>
+        <div class="sfw-row">
+          <label class="sfw-toggle" data-i18n-title="sfw.title">
+            <input type="checkbox" id="sfwModeToggle" checked />
+            <span data-i18n="sfw.label">Скрыть пикантное</span>
+          </label>
+          <span class="sfw-status" id="sfwStatus" data-i18n="sfw.locked">🔒</span>
+        </div>
+        <p class="muted tiny senko-help" data-i18n="sfw.help"></p>
+      </div>
+    </dialog>
+
+    <div class="app">
+      <p class="skin-blurb muted tiny" id="skinBlurb" hidden></p>
+
+      <!-- Collapsed goal details (opened from chip) -->
+      <section class="goal card" id="goalCard" hidden>
+        <div class="goal-head">
+          <div>
+            <h2 data-i18n="goal.title">Цель на сегодня</h2>
+            <p class="muted" id="goalText">0 / 3</p>
+          </div>
+          <label class="goal-target">
+            <span data-i18n="goal.howMany">Сколько?</span>
+            <input type="number" id="goalTarget" min="1" max="20" value="3" />
+          </label>
+        </div>
+        <div class="progress" id="goalProgress"><div class="progress-fill" id="goalFill"></div></div>
+        <p class="help-box" data-i18n-html="goal.help"></p>
+        <p class="insight muted" id="insightLine"></p>
+        <button type="button" class="btn ghost btn-sm" id="goalCardClose" data-i18n="goal.close">Close</button>
+      </section>
+
+      <nav class="tabs primary-tabs" role="tablist" id="primaryTabs">
+        <button class="tab active" data-tab="today" data-i18n="tab.today">Сейчас</button>
+        <button class="tab" data-tab="focus" data-i18n="tab.focus">Фокус</button>
+        <button class="tab" data-tab="day" data-i18n="tab.day">День</button>
+        <button class="tab tab-more" type="button" id="moreMenuBtn" data-i18n="tab.more" aria-expanded="false">Ещё</button>
+        <!-- Secondary tabs live in More drawer; keep for switchTab compatibility but hidden in shell -->
+        <button class="tab tab-secondary" data-tab="goals" data-i18n="tab.goals" hidden>Цели</button>
+        <button class="tab tab-secondary" data-tab="books" data-i18n="tab.books" hidden>Книги</button>
+        <button class="tab tab-secondary" data-tab="condition" data-i18n="tab.condition" hidden>Здоровье</button>
+      </nav>
+
+      <div class="more-drawer" id="moreDrawer" hidden>
+        <div class="more-drawer-head">
+          <strong data-i18n="tab.moreTitle">More</strong>
+          <button type="button" class="btn ghost btn-sm" id="moreDrawerClose">×</button>
+        </div>
+        <div class="more-grid" id="moreGrid">
+          <button type="button" class="more-item" data-more-tab="day" data-i18n="tab.day">Day</button>
+          <button type="button" class="more-item" data-more-tab="goals" data-i18n="tab.goals">Goals</button>
+          <button type="button" class="more-item" data-more-tab="books" data-i18n="tab.books">Books</button>
+          <button type="button" class="more-item" data-more-tab="condition" data-i18n="tab.condition">Health</button>
+          <button type="button" class="more-item" data-more-tab="monsters" data-i18n="tab.monsters">Monsters</button>
+          <button type="button" class="more-item" data-more-tab="resources" data-i18n="tab.resources">Resources</button>
+          <button type="button" class="more-item" data-more-tab="guide" data-i18n="tab.guide">Help</button>
+        </div>
+        <div class="backup-panel" id="backupPanel">
+          <div class="backup-panel-head">
+            <strong data-i18n="backup.title">Backup</strong>
+          </div>
+          <p class="muted tiny" data-i18n="backup.help">Export all goals, day, health, prefs and your books. Import restores and reloads the app.</p>
+          <label class="backup-check">
+            <input type="checkbox" id="backupIncludeBooks" checked />
+            <span data-i18n="backup.includeBooks">Include my book files</span>
+          </label>
+          <div class="backup-actions">
+            <button type="button" class="btn primary btn-sm" id="backupExportBtn" data-i18n="backup.export">Export</button>
+            <button type="button" class="btn ghost btn-sm" id="backupImportBtn" data-i18n="backup.import">Import…</button>
+          </div>
+          <input type="file" id="backupFileInput" accept="application/json,.json" hidden />
+          <p class="muted tiny" id="backupStatus" hidden></p>
+        </div>
+      </div>
+
+      <main class="panels">
+        <section class="panel active" id="panel-today" role="tabpanel">
+          <div class="today-hero card">
+            <header class="today-head">
+              <div>
+                <h2 data-i18n="today.title">Сейчас</h2>
+                <p class="muted tiny today-date" id="todayDateLine"></p>
+              </div>
+              <p class="today-goal-pill" id="todayGoalMini"></p>
+            </header>
+            <p class="muted tiny today-intro" data-i18n="today.intro">Один путь: настрой → дела → блок → фокус.</p>
+
+            <div class="today-assert-block">
+              <p class="today-assert" id="todayAssertLine">—</p>
+              <div class="today-assert-row">
+                <button type="button" class="btn ghost btn-sm today-extra" id="todayAssertNext" data-i18n="day.assertNext">Другое</button>
+              </div>
+            </div>
+
+            <div class="day-pulse" id="dayPulseToday">
+              <div class="day-pulse-head">
+                <strong data-i18n="dayPulse.title">Часы дня</strong>
+                <span class="muted tiny" id="dayPulseClockToday">—</span>
+              </div>
+              <div class="day-pulse-meter" aria-hidden="true"><div class="day-pulse-fill" id="dayPulseFillToday"></div></div>
+              <div class="day-pulse-stats">
+                <span id="dayPulseGoneToday">—</span>
+                <span id="dayPulseLeftToday">—</span>
+                <span id="dayPulseLooseToday">—</span>
+              </div>
+              <p class="muted tiny day-pulse-note" data-i18n="dayPulse.note">Не следим за экраном. Считаем: сколько дня уже прошло, сколько в расписании, сколько «без плана». Сэнко комментирует.</p>
+              <button type="button" class="btn ghost btn-sm" id="dayPulseSenkoToday" data-i18n="dayPulse.askSenko">Что скажет Сэнко?</button>
+            </div>
+
+            <div class="today-tasks-block">
+              <ul class="task-list" id="todayMineList"></ul>
+              <p class="empty muted" id="todayMineEmpty" data-i18n="today.tasksEmpty">Добавь одно дело.</p>
+              <form class="compose today-add-form" id="todayTaskForm">
+                <div class="compose-row" style="grid-template-columns:1fr auto">
+                  <input type="text" id="todayTaskInput" maxlength="200" data-i18n-placeholder="day.doPh" required />
+                  <button type="submit" class="btn primary" data-i18n="day.doAdd">+</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="today-block-row">
+              <div id="todayBlockPreview" class="today-block-preview muted">—</div>
+              <div class="today-block-actions">
+                <button type="button" class="btn" id="todayBlock25" data-i18n="today.block25">+25 мин</button>
+                <button type="button" class="btn today-extra" id="todayBlock50" data-i18n="today.block50">+50</button>
+                <button type="button" class="btn ghost today-extra" id="todayGoDay" data-i18n="today.goDay">День</button>
+              </div>
+            </div>
+
+            <div class="today-focus-block">
+              <button type="button" class="btn primary today-start-btn" id="todayStartFocus" data-i18n="today.startFocus">Старт</button>
+              <div class="today-focus-presets">
+                <button type="button" class="chip active" data-today-min="20">20</button>
+                <button type="button" class="chip" data-today-min="25">25</button>
+                <button type="button" class="chip" data-today-min="50">50</button>
+              </div>
+            </div>
+
+            <button type="button" class="today-week-pill" id="todayWeekPill" hidden>
+              <span class="today-week-pill-label" data-i18n="week.pillLabel">Week</span>
+              <span class="today-week-pill-val" id="todayWeekPillVal">—</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-goals" role="tabpanel" hidden>
+          <p class="help-box panel-intro" data-i18n-html="goals.intro"></p>
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="goals.lifeTitle">Цели на жизнь</h2>
+              <span class="muted tiny" id="lifeGoalCount">0</span>
+            </div>
+            <p class="muted tiny" data-i18n="goals.lifeHelp">Мечтай широко. В книге — хотя бы 30 пунктов. Никому не обязан показывать.</p>
+            <form class="compose" id="lifeGoalForm">
+              <div class="compose-row" style="grid-template-columns:1fr auto">
+                <input type="text" id="lifeGoalInput" maxlength="200" data-i18n-placeholder="goals.lifePh" required />
+                <button type="submit" class="btn primary" data-i18n="goals.add">Добавить</button>
+              </div>
+            </form>
+            <ul class="task-list" id="lifeGoalList"></ul>
+          </div>
+          <div class="card" style="margin-top:0.85rem">
+            <div class="card-head"><h2 data-i18n="goals.yearTitle">3 цели на этот год</h2></div>
+            <p class="muted tiny" data-i18n="goals.yearHelp">Куда идут кубики времени в этом году? Рядом — уровень желания (ЖМД: желание → мышление → действие).</p>
+            <div class="year-goals" id="yearGoalsBlock">
+              <div class="year-goal-row">
+                <input type="text" id="yearGoal0" maxlength="160" />
+                <label class="year-desire"><span data-i18n="goals.desire">Желание</span> <em id="yearDesLab0">5</em>
+                  <input type="range" id="yearDesire0" min="0" max="10" value="5" />
+                </label>
+              </div>
+              <div class="year-goal-row">
+                <input type="text" id="yearGoal1" maxlength="160" />
+                <label class="year-desire"><span data-i18n="goals.desire">Желание</span> <em id="yearDesLab1">5</em>
+                  <input type="range" id="yearDesire1" min="0" max="10" value="5" />
+                </label>
+              </div>
+              <div class="year-goal-row">
+                <input type="text" id="yearGoal2" maxlength="160" />
+                <label class="year-desire"><span data-i18n="goals.desire">Желание</span> <em id="yearDesLab2">5</em>
+                  <input type="range" id="yearDesire2" min="0" max="10" value="5" />
+                </label>
+              </div>
+              <button type="button" class="btn primary" id="saveYearGoals" data-i18n="goals.saveYear">Сохранить год</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0.85rem">
+            <div class="card-head"><h2 data-i18n="goals.happyTitle">Точка счастья</h2></div>
+            <p class="muted tiny" data-i18n="goals.happyHelp">Когда совпадают все три — ты «на своём месте» (Северянин: 2.5/8 и «Путь к богатству»).</p>
+            <label class="flag"><input type="checkbox" id="hapHelp" /> <span data-i18n="goals.hapHelp">Помогаю людям</span></label>
+            <label class="flag"><input type="checkbox" id="hapLove" /> <span data-i18n="goals.hapLove">Делаю то, что нравится</span></label>
+            <label class="flag"><input type="checkbox" id="hapMoney" /> <span data-i18n="goals.hapMoney">Получаю нормальные деньги</span></label>
+            <p class="muted" id="happyScore"></p>
+          </div>
+          <div class="card" style="margin-top:0.85rem">
+            <div class="card-head"><h2 data-i18n="goals.jmdTitle">ЖМД — коротко</h2></div>
+            <p class="muted tiny" data-i18n-html="goals.jmdHelp"></p>
+          </div>
+
+          <div id="goalsResourcesSection" class="goals-resources-block" style="margin-top:0.85rem">
+            <p class="help-box panel-intro" data-i18n-html="res.intro"></p>
+            <div class="card">
+              <div class="card-head"><h2 data-i18n="res.scoresTitle">Оценка ресурсов (1–10)</h2></div>
+              <div class="scale-grid" id="resourceScores"></div>
+              <button type="button" class="btn primary" id="saveResources" data-i18n="res.save" style="margin-top:0.75rem">Сохранить</button>
+            </div>
+            <div class="card" style="margin-top:0.85rem">
+              <div class="card-head"><h2 data-i18n="res.focusTitle">Что качаем сейчас?</h2></div>
+              <p class="muted tiny" data-i18n="res.focusHelp">По книге: прокачай один ресурс — подтянутся остальные. Часто база — время и энергия.</p>
+              <select id="resourceFocus"></select>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-day" role="tabpanel" hidden>
+          <p class="help-box panel-intro" data-i18n-html="day.intro"></p>
+          <div class="day-pulse card" id="dayPulseDay" style="margin-bottom:0.85rem">
+            <div class="day-pulse-head">
+              <strong data-i18n="dayPulse.title">Часы дня</strong>
+              <span class="muted tiny" id="dayPulseClockDay">—</span>
+            </div>
+            <div class="day-pulse-meter" aria-hidden="true"><div class="day-pulse-fill" id="dayPulseFillDay"></div></div>
+            <div class="day-pulse-stats">
+              <span id="dayPulseGoneDay">—</span>
+              <span id="dayPulseLeftDay">—</span>
+              <span id="dayPulseLooseDay">—</span>
+            </div>
+            <p class="muted tiny day-pulse-note" data-i18n="dayPulse.note">Не следим за экраном. Считаем: сколько дня уже прошло, сколько в расписании, сколько «без плана». Сэнко комментирует.</p>
+            <button type="button" class="btn ghost btn-sm" id="dayPulseSenkoDay" data-i18n="dayPulse.askSenko">Что скажет Сэнко?</button>
+          </div>
+          <div class="card assert-card">
+            <div class="card-head">
+              <h2 data-i18n="day.assertTitle">Утверждение дня</h2>
+              <button type="button" class="btn ghost btn-sm" id="assertNext" data-i18n="day.assertNext">Другое</button>
+            </div>
+            <p class="assert-line" id="assertLine">—</p>
+            <p class="muted tiny" data-i18n="day.assertHelp">Короткая фраза-поддержка на день.</p>
+          </div>
+          <div class="split" style="margin-top:0.85rem">
+            <div class="card">
+              <div class="card-head"><h2 data-i18n="day.doTitle">Сделай сегодня</h2></div>
+              <p class="muted tiny" data-i18n="day.doHelp">Пиши маленькие шаги. «Моё» — делаешь сам (идёт в счёт дня). «Чужое» / «Не моё» — можно записать, но в цель дня не считается.</p>
+              <form class="compose" id="dayTaskForm">
+                <input type="text" id="dayTaskInput" maxlength="200" data-i18n-placeholder="day.doPh" required />
+                <div class="compose-row day-task-meta" style="grid-template-columns:1fr auto">
+                  <select id="dayTaskZone" title="zone">
+                    <option value="mine" data-i18n="day.zoneMine">Моё</option>
+                    <option value="others" data-i18n="day.zoneOthers">Чужое</option>
+                    <option value="universe" data-i18n="day.zoneUniverse">Не моё</option>
+                  </select>
+                  <button type="submit" class="btn primary" data-i18n="day.doAdd">Добавить</button>
+                </div>
+              </form>
+              <ul class="task-list" id="dayTaskList"></ul>
+              <p class="empty muted" id="dayTaskEmpty" data-i18n="day.doEmpty">Список пуст. Что приближает тебя к цели прямо сейчас?</p>
+            </div>
+            <div class="card" id="dayBlocksCard">
+              <div class="card-head"><h2 data-i18n="day.blockTitle">Расписание (с–до)</h2></div>
+              <p class="muted tiny" data-i18n="day.blockHelp">Просто запиши, когда чем займёшься — как в календаре. Пример: 12:00–14:00 «работа».</p>
+              <form class="compose" id="blockForm">
+                <input type="text" id="blockTitle" maxlength="120" data-i18n-placeholder="day.blockPh" required />
+                <div class="compose-row">
+                  <input type="time" id="blockStart" required />
+                  <input type="time" id="blockEnd" required />
+                  <button type="submit" class="btn primary" data-i18n="day.blockAdd">В расписание</button>
+                </div>
+              </form>
+              <ul class="block-list" id="planBlocks"></ul>
+              <p class="empty muted" id="planEmpty" data-i18n="day.blockEmpty">Пока пусто. Добавь хотя бы один отрезок «с–до».</p>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0.85rem">
+            <div class="card-head"><h2 data-i18n="day.auditTitle">Снимок дня (каждые ~20 мин)</h2></div>
+            <p class="muted tiny" data-i18n="day.auditHelp">Пиши как есть — не «идеальный день». Шок от ерунды = хороший знак.</p>
+            <form class="compose" id="sliceForm">
+              <div class="compose-row" style="grid-template-columns:auto 1fr auto">
+                <input type="time" id="sliceTime" required />
+                <input type="text" id="sliceText" maxlength="200" data-i18n-placeholder="day.auditPh" required />
+                <button type="submit" class="btn primary" data-i18n="day.auditAdd">Записать</button>
+              </div>
+            </form>
+            <ul class="audit-list" id="sliceList"></ul>
+          </div>
+
+          <div class="card week-review-card" id="weekReviewCard" style="margin-top:0.85rem">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="week.title">Неделя 2.5/8</h2>
+                <p class="muted tiny" id="weekRangeLabel">—</p>
+              </div>
+              <span class="week-due-badge" id="weekDueBadge" hidden data-i18n="week.due">Пора глянуть</span>
+            </div>
+            <p class="muted tiny" data-i18n="week.help">7 дней: цели, фокус, срезы. Закрой контур — не только «занят сегодня».</p>
+            <div class="week-bars" id="weekBars" aria-hidden="true"></div>
+            <div class="stats-row week-stats-row" id="weekStatsRow">
+              <div class="stat"><span class="stat-val" id="weekGoalsMet">0</span><span class="stat-label" data-i18n="week.goalsMet">дней с целью</span></div>
+              <div class="stat"><span class="stat-val" id="weekTasksDone">0</span><span class="stat-label" data-i18n="week.tasksDone">дел «моё»</span></div>
+              <div class="stat"><span class="stat-val" id="weekFocusMin">0</span><span class="stat-label" data-i18n="week.focusMin">мин фокуса</span></div>
+              <div class="stat"><span class="stat-val" id="weekStreak">0</span><span class="stat-label" data-i18n="week.streak">серия 🔥</span></div>
+            </div>
+            <div class="week-extra muted tiny" id="weekExtraLine">—</div>
+            <p class="week-insight" id="weekInsightLine">—</p>
+            <div class="week-actions">
+              <button type="button" class="btn primary btn-sm" id="weekMarkReviewed" data-i18n="week.markDone">Отметил неделю</button>
+              <button type="button" class="btn ghost btn-sm" id="weekGoMonsters" data-i18n="week.seeMonsters">Монстры</button>
+            </div>
+            <p class="muted tiny" id="weekLastReviewed" hidden></p>
+          </div>
+
+          <div id="dayMonstersSection" class="day-monsters-block" style="margin-top:0.85rem">
+            <p class="help-box panel-intro" data-i18n-html="monsters.intro"></p>
+            <div class="split">
+              <div class="card">
+                <div class="card-head"><h2 data-i18n="monsters.peopleTitle">Хронофаги-люди</h2></div>
+                <p class="muted tiny" data-i18n="monsters.peopleHelp">Кто чаще всего ворует время? Не обязательно выгонять — можно ограничить «с 13:00 до 14:25».</p>
+                <form class="compose" id="monsterPersonForm">
+                  <div class="compose-row" style="grid-template-columns:1fr auto">
+                    <input type="text" id="monsterPersonInput" maxlength="120" required />
+                    <button type="submit" class="btn primary" data-i18n="monsters.add">Добавить</button>
+                  </div>
+                </form>
+                <ul class="task-list" id="monsterPeopleList"></ul>
+              </div>
+              <div class="card">
+                <div class="card-head"><h2 data-i18n="monsters.taskTitle">Хронофаги-дела</h2></div>
+                <p class="muted tiny" data-i18n="monsters.taskHelp">Дела, которые жрут время и не ведут к цели (мытьё посуды из ненависти, бесконечный утюг…).</p>
+                <form class="compose" id="monsterTaskForm">
+                  <div class="compose-row" style="grid-template-columns:1fr auto">
+                    <input type="text" id="monsterTaskInput" maxlength="160" required />
+                    <button type="submit" class="btn primary" data-i18n="monsters.add">Добавить</button>
+                  </div>
+                </form>
+                <ul class="task-list" id="monsterTaskList"></ul>
+              </div>
+            </div>
+            <div class="card" style="margin-top:0.85rem">
+              <div class="card-head"><h2 data-i18n="monsters.deadTitle">Мёртвая лошадь</h2></div>
+              <p class="muted tiny" data-i18n="monsters.deadHelp">«Если скачешь на мёртвой лошади — спешись.» Проекты и привычки, которые жрут кубики и не ведут к цели. Запиши и сбрось.</p>
+              <form class="compose" id="deadHorseForm">
+                <div class="compose-row" style="grid-template-columns:1fr auto">
+                  <input type="text" id="deadHorseInput" maxlength="200" data-i18n-placeholder="monsters.deadPh" required />
+                  <button type="submit" class="btn primary" data-i18n="monsters.deadAdd">Спешиться</button>
+                </div>
+              </form>
+              <ul class="task-list" id="deadHorseList"></ul>
+            </div>
+            <div class="card" style="margin-top:0.85rem">
+              <h2 data-i18n="monsters.typesTitle">Три типа монстров</h2>
+              <ul class="guide-tabs-list">
+                <li data-i18n-html="monsters.type1"></li>
+                <li data-i18n-html="monsters.type2"></li>
+                <li data-i18n-html="monsters.type3"></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-focus" role="tabpanel" hidden>
+          <p class="help-box panel-intro" data-i18n-html="focus.intro"></p>
+          <div class="card focus-card">
+            <h2 data-i18n="focus.title">Фокус (помодоро / чужая воля)</h2>
+            <p class="muted" id="focusModeLabel"></p>
+            <p class="muted tiny" data-i18n="focus.tip"></p>
+            <div class="timer-ring" id="timerRing">
+              <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+              <div class="timer-readout"><span id="timerDisplay">20:00</span></div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn primary" id="timerStart" data-i18n="focus.start">Старт</button>
+              <button class="btn" id="timerPause" disabled data-i18n="focus.pause">Пауза</button>
+              <button class="btn ghost" id="timerReset" data-i18n="focus.reset">Сброс</button>
+            </div>
+            <div class="timer-presets">
+              <button class="chip active" data-mode="work" data-min="20">20</button>
+              <button class="chip" data-mode="work" data-min="25">25</button>
+              <button class="chip" data-mode="work" data-min="50">50</button>
+              <button class="chip" data-mode="short" data-min="3">3</button>
+              <button class="chip" data-mode="short" data-min="5">5</button>
+            </div>
+            <div class="stats-row">
+              <div class="stat"><span class="stat-val" id="statSessions">0</span><span class="stat-label" data-i18n="focus.sessions">сессий</span></div>
+              <div class="stat"><span class="stat-val" id="statMinutes">0</span><span class="stat-label" data-i18n="focus.minutes">минут</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-books" role="tabpanel" hidden>
+          <div id="booksLibrary">
+            <p class="help-box panel-intro" data-i18n-html="books.intro"></p>
+            <div class="card">
+              <div class="card-head">
+                <h2 data-i18n="books.libraryTitle">Библиотека</h2>
+                <button type="button" class="btn primary" id="booksAddBtn" data-i18n="books.add">Добавить книгу</button>
+              </div>
+              <p class="muted tiny" data-i18n="books.addHelp">PDF, TXT, MD, HTML, FB2, EPUB, DOCX, ODT, RTF. Only on this device.</p>
+              <input type="file" id="booksFileInput" accept=".pdf,.txt,.text,.md,.markdown,.html,.htm,.xhtml,.fb2,.epub,.docx,.odt,.rtf,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/html,text/markdown" multiple hidden />
+              <ul class="book-list" id="booksList"></ul>
+              <p class="empty muted" id="booksEmpty" data-i18n="books.empty">Пока пусто — добавь книгу или открой встроенную «2.5/8».</p>
+              <p class="books-restore-row" id="booksRestoreRow" hidden>
+                <button type="button" class="btn ghost btn-sm" id="booksRestoreBtn">Вернуть скрытые встроенные</button>
+              </p>
+            </div>
+          </div>
+
+          <div id="booksReader" class="books-reader" hidden>
+            <header class="reader-chrome reader-topbar" id="readerTopbar">
+              <div class="reader-top-left">
+                <button type="button" class="btn ghost reader-icon-btn" id="readerBack" data-i18n-title="books.back" title="Library">←</button>
+                <div class="reader-heading">
+                  <h2 id="readerTitle">—</h2>
+                  <p class="muted tiny" id="readerAuthor"></p>
+                </div>
+              </div>
+              <div class="reader-top-right">
+                <span class="reader-meta-pill" id="readerFormatPill" hidden></span>
+                <span class="reader-meta-pill" id="readerStatsPill" hidden></span>
+                <span class="reader-page-label" id="readerPageLabel">—</span>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerTocBtn" data-i18n-title="books.toc" title="Contents">☰</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerSearchBtn" data-i18n-title="books.search" title="Search">⌕</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerBookmarkBtn" data-i18n-title="books.bookmark" title="Bookmark">☆</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerThemeBtn" data-i18n-title="books.theme" title="Theme">◐</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerImmersiveBtn" data-i18n-title="books.immersive" title="Focus mode">▣</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerFullscreenBtn" data-i18n-title="books.fullscreen" title="Fullscreen">⛶</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="readerSettingsBtn" data-i18n-title="books.settings" title="Settings" aria-expanded="false">⚙</button>
+              </div>
+            </header>
+
+            <div class="reader-drawer" id="readerTocDrawer" hidden>
+              <div class="reader-drawer-head">
+                <strong data-i18n="books.toc">Contents</strong>
+                <button type="button" class="btn ghost btn-sm" id="readerTocClose">×</button>
+              </div>
+              <ul class="reader-toc-list" id="readerTocList"></ul>
+              <p class="empty muted tiny" id="readerTocEmpty" data-i18n="books.tocEmpty">No chapters detected.</p>
+            </div>
+
+            <div class="reader-drawer" id="readerSearchDrawer" hidden>
+              <div class="reader-drawer-head">
+                <strong data-i18n="books.search">Search</strong>
+                <button type="button" class="btn ghost btn-sm" id="readerSearchClose">×</button>
+              </div>
+              <div class="reader-search-row">
+                <input type="search" id="readerSearchInput" maxlength="120" data-i18n-placeholder="books.searchPh" placeholder="Find in book…" />
+                <button type="button" class="btn primary btn-sm" id="readerSearchGo" data-i18n="books.searchGo">Find</button>
+              </div>
+              <div class="reader-search-nav">
+                <button type="button" class="btn ghost btn-sm" id="readerSearchPrev">↑</button>
+                <span class="muted tiny" id="readerSearchCount">0</span>
+                <button type="button" class="btn ghost btn-sm" id="readerSearchNext">↓</button>
+              </div>
+              <ul class="reader-search-hits" id="readerSearchHits"></ul>
+            </div>
+
+            <div class="reader-drawer" id="readerBookmarkDrawer" hidden>
+              <div class="reader-drawer-head">
+                <strong data-i18n="books.bookmarks">Bookmarks</strong>
+                <button type="button" class="btn ghost btn-sm" id="readerBookmarkClose">×</button>
+              </div>
+              <button type="button" class="btn primary btn-sm" id="readerBookmarkAdd" data-i18n="books.bookmarkAdd">Bookmark here</button>
+              <ul class="reader-bookmark-list" id="readerBookmarkList"></ul>
+              <p class="empty muted tiny" id="readerBookmarkEmpty" data-i18n="books.bookmarkEmpty">No bookmarks yet.</p>
+            </div>
+
+            <div class="reader-settings" id="readerSettings" hidden>
+              <div class="reader-settings-grid">
+                <label class="reader-set-field">
+                  <span data-i18n="books.theme">Theme</span>
+                  <select id="readerThemeSelect">
+                    <option value="paper" data-i18n="books.themePaper">Paper</option>
+                    <option value="sepia" data-i18n="books.themeSepia">Sepia</option>
+                    <option value="night" data-i18n="books.themeNight">Night</option>
+                  </select>
+                </label>
+                <div class="reader-set-field" data-reader-mode="pdf">
+                  <span data-i18n="books.zoom">Zoom</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="readerZoomOut">−</button>
+                    <span id="readerZoomLabel" class="muted tiny">100%</span>
+                    <button type="button" class="btn ghost btn-sm" id="readerZoomIn">+</button>
+                    <button type="button" class="btn ghost btn-sm" id="readerFitWidth" data-i18n="books.fitWidth">Fit width</button>
+                    <button type="button" class="btn ghost btn-sm" id="readerFitPage" data-i18n="books.fitPage">Fit page</button>
+                  </div>
+                </div>
+                <div class="reader-set-field">
+                  <span data-i18n="books.viewMode">View</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="setViewPage" data-i18n="books.viewPage">Page by page</button>
+                    <button type="button" class="btn ghost btn-sm" id="setViewScroll" data-i18n="books.viewScroll">Continuous scroll</button>
+                  </div>
+                </div>
+                <div class="reader-set-field">
+                  <span data-i18n="books.clickMode">Mouse click</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="setClickEdges" data-i18n="books.clickEdges">Edge zones</button>
+                    <button type="button" class="btn ghost btn-sm" id="setClickSides" data-i18n="books.clickSides">Left / right half</button>
+                    <button type="button" class="btn ghost btn-sm" id="setClickOff" data-i18n="books.clickOff">Clicks off</button>
+                  </div>
+                </div>
+                <div class="reader-set-field" data-reader-mode="pdf">
+                  <span data-i18n="books.wheelMode">Mouse wheel</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="setWheelPage" data-i18n="books.wheelPage">Turn page</button>
+                    <button type="button" class="btn ghost btn-sm" id="setWheelScroll" data-i18n="books.wheelScroll">Scroll</button>
+                    <button type="button" class="btn ghost btn-sm" id="setWheelZoom" data-i18n="books.wheelZoom">Zoom</button>
+                  </div>
+                </div>
+                <label class="reader-set-field flag">
+                  <input type="checkbox" id="setDblFit" checked />
+                  <span data-i18n="books.dblFit">Double-click = fit page</span>
+                </label>
+                <div class="reader-set-field" data-reader-mode="text" hidden>
+                  <span data-i18n="books.fontSize">Font</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="readerFontDown">A−</button>
+                    <span id="readerFontLabel" class="muted tiny">18px</span>
+                    <button type="button" class="btn ghost btn-sm" id="readerFontUp">A+</button>
+                  </div>
+                </div>
+                <div class="reader-set-field" data-reader-mode="text" hidden>
+                  <span data-i18n="books.lineHeight">Line height</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="readerLineDown">−</button>
+                    <span id="readerLineLabel" class="muted tiny">1.65</span>
+                    <button type="button" class="btn ghost btn-sm" id="readerLineUp">+</button>
+                  </div>
+                </div>
+                <div class="reader-set-field" data-reader-mode="text" hidden>
+                  <span data-i18n="books.columnWidth">Width</span>
+                  <div class="reader-inline-btns">
+                    <button type="button" class="btn ghost btn-sm" id="readerWidthNarrow" data-i18n="books.widthNarrow">Narrow</button>
+                    <button type="button" class="btn ghost btn-sm" id="readerWidthNormal" data-i18n="books.widthNormal">Normal</button>
+                    <button type="button" class="btn ghost btn-sm" id="readerWidthWide" data-i18n="books.widthWide">Wide</button>
+                  </div>
+                </div>
+                <p class="muted tiny reader-keys-hint" data-i18n="books.keysHint">← → pages · Space next · F focus mode · Esc exit · + − zoom</p>
+              </div>
+            </div>
+
+            <div class="reader-stage-wrap" id="readerStageWrap">
+              <button type="button" class="reader-tap reader-tap-prev" id="readerTapPrev" aria-label="Previous"></button>
+              <div class="reader-stage" id="readerStage" data-theme="paper"></div>
+              <button type="button" class="reader-tap reader-tap-next" id="readerTapNext" aria-label="Next"></button>
+              <div class="reader-click-hint muted tiny" id="readerClickHint" hidden></div>
+            </div>
+
+            <!-- Always-on quick controls -->
+            <div class="reader-chrome reader-quickbar" id="readerQuickbar">
+              <div class="reader-quick-group" data-quick="pdf">
+                <button type="button" class="btn ghost btn-sm" id="qFitPage" data-i18n="books.fitPage">Fit page</button>
+                <button type="button" class="btn ghost btn-sm" id="qFitWidth" data-i18n="books.fitWidth">Fit width</button>
+                <button type="button" class="btn ghost reader-icon-btn" id="qZoomOut" title="Zoom out">−</button>
+                <span class="reader-zoom-label" id="qZoomLabel">100%</span>
+                <button type="button" class="btn ghost reader-icon-btn" id="qZoomIn" title="Zoom in">+</button>
+              </div>
+              <div class="reader-quick-group" data-quick="text" hidden>
+                <button type="button" class="btn ghost reader-icon-btn" id="qFontDown" title="A−">A−</button>
+                <span class="reader-zoom-label" id="qFontLabel">18px</span>
+                <button type="button" class="btn ghost reader-icon-btn" id="qFontUp" title="A+">A+</button>
+              </div>
+              <div class="reader-seg" role="group" aria-label="View mode">
+                <button type="button" class="reader-seg-btn" id="qViewPage" data-i18n="books.viewPage">Page</button>
+                <button type="button" class="reader-seg-btn" id="qViewScroll" data-i18n="books.viewScroll">Scroll</button>
+              </div>
+              <div class="reader-seg" role="group" aria-label="Click mode">
+                <button type="button" class="reader-seg-btn" id="qClickEdges" data-i18n="books.clickEdges">Edges</button>
+                <button type="button" class="reader-seg-btn" id="qClickSides" data-i18n="books.clickSides">Sides</button>
+                <button type="button" class="reader-seg-btn" id="qClickOff" data-i18n="books.clickOff">No click</button>
+              </div>
+              <div class="reader-seg" role="group" aria-label="Wheel mode" data-quick="pdf">
+                <button type="button" class="reader-seg-btn" id="qWheelPage" data-i18n="books.wheelPage">Wheel: page</button>
+                <button type="button" class="reader-seg-btn" id="qWheelScroll" data-i18n="books.wheelScroll">Wheel: scroll</button>
+                <button type="button" class="reader-seg-btn" id="qWheelZoom" data-i18n="books.wheelZoom">Wheel: zoom</button>
+              </div>
+            </div>
+
+            <footer class="reader-chrome reader-bottombar" id="readerBottombar">
+              <div class="reader-progress-row">
+                <input type="range" id="readerProgress" class="reader-progress" min="1" max="100" value="1" step="1" />
+              </div>
+              <div class="reader-bottom-controls">
+                <div class="reader-nav" data-reader-mode="pdf">
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerFirst" title="First">«</button>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerPrev" title="Prev">‹</button>
+                  <input type="number" id="readerPageInput" min="1" value="1" class="reader-page-input" />
+                  <span class="reader-of muted tiny" id="readerOfLabel">/ —</span>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerNext" title="Next">›</button>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerLast" title="Last">»</button>
+                </div>
+                <div class="reader-nav reader-text-nav" data-reader-mode="text" hidden>
+                  <button type="button" class="btn ghost btn-sm" id="readerScrollTop" data-i18n="books.toTop">Top</button>
+                  <span class="muted tiny" id="readerTextPct">0%</span>
+                </div>
+                <div class="reader-quick-zoom" data-reader-mode="pdf">
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerZoomOut2">−</button>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerZoomIn2">+</button>
+                </div>
+                <div class="reader-quick-font" data-reader-mode="text" hidden>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerFontDown2">A−</button>
+                  <button type="button" class="btn ghost reader-icon-btn" id="readerFontUp2">A+</button>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-condition" role="tabpanel" hidden>
+          <p class="help-box panel-intro" data-i18n-html="health.intro"></p>
+          <div class="cond-hero card">
+            <div class="card-head">
+              <h2 data-i18n="health.scoreTitle">Как я?</h2>
+              <span class="muted tiny" id="condScoreDate"></span>
+            </div>
+            <div class="cond-score-row">
+              <div class="cond-score" id="condScore">—</div>
+              <div class="cond-score-meta">
+                <p class="muted tiny" id="condScoreBlurb"></p>
+                <p class="cond-delta" id="condTrendDelta"></p>
+              </div>
+            </div>
+            <div class="cond-analytics" id="condAnalytics">
+              <div class="cond-split-scores">
+                <div class="cond-pill mind">
+                  <span class="cond-pill-label" data-i18n="health.mind">Голова</span>
+                  <span class="cond-pill-val" id="condMindScore">—</span>
+                  <span class="cond-pill-grade" id="condMindGrade"></span>
+                  <div class="cond-bar"><div class="cond-bar-fill" id="condMindBar"></div></div>
+                </div>
+                <div class="cond-pill body">
+                  <span class="cond-pill-label" data-i18n="health.bodyScore">Тело</span>
+                  <span class="cond-pill-val" id="condBodyScore">—</span>
+                  <span class="cond-pill-grade" id="condBodyGrade"></span>
+                  <div class="cond-bar"><div class="cond-bar-fill" id="condBodyBar"></div></div>
+                </div>
+              </div>
+              <div class="cond-week-stats" id="condWeekStats"></div>
+              <ul class="cond-flags" id="condFlags"></ul>
+              <div class="senko-roast card" id="senkoRoastCard">
+                <div class="senko-roast-head">
+                  <span data-i18n="health.senkoSays">Сэнко говорит</span>
+                  <button type="button" class="btn ghost btn-sm" id="senkoRoastAgain" data-i18n="health.senkoAgain">Ещё раз</button>
+                </div>
+                <p class="senko-roast-line" id="senkoRoastLine" data-i18n="health.senkoEmpty">Сделай чек-ин — и лиса выскажется.</p>
+                <div class="health-cta" id="healthCta" hidden>
+                  <p class="muted tiny health-cta-why" data-i18n="health.cta.why">Вместо только рёва — один шаг:</p>
+                  <p class="health-cta-task" id="healthCtaTask">—</p>
+                  <div class="health-cta-actions">
+                    <button type="button" class="btn primary btn-sm" id="healthCtaAdd" data-i18n="health.cta.add">+ в День</button>
+                    <button type="button" class="btn ghost btn-sm" id="healthCtaFocus" hidden data-i18n="health.cta.focusNow">Фокус 20</button>
+                    <button type="button" class="btn ghost btn-sm" id="healthCtaGoDay" data-i18n="health.cta.goDay">К делам</button>
+                  </div>
+                  <p class="muted tiny" id="healthCtaStatus" hidden></p>
+                </div>
+              </div>
+            </div>
+            <div class="cond-spark-grid" id="condSparkGrid"></div>
+          </div>
+          <div class="split" style="margin-top:0.85rem">
+            <div class="card">
+              <div class="card-head"><h2 data-i18n="health.profile">О тебе</h2></div>
+              <form id="profileForm" class="compose condition-form">
+                <label class="field"><span data-i18n="health.name">Имя</span><input type="text" id="profName" maxlength="40" /></label>
+                <div class="compose-row cond-row-2">
+                  <label class="field"><span data-i18n="health.units">Единицы</span>
+                    <select id="profUnits"><option value="metric" data-i18n="health.metric">кг/см</option><option value="imperial" data-i18n="health.imperial">lb/ft</option></select>
+                  </label>
+                  <label class="field"><span data-i18n="health.heightCm">Рост см</span><input type="number" id="profHeightCm" step="0.1" /></label>
+                </div>
+                <div id="heightImperialWrap" hidden></div>
+                <input type="hidden" id="profSex" value="" />
+                <input type="hidden" id="profWeightGoalKg" />
+                <input type="hidden" id="profHeightFt" />
+                <input type="hidden" id="profHeightIn" />
+                <input type="hidden" id="profWeightGoalLb" />
+                <label class="field"><span data-i18n="health.sleepGoal">Цель сна</span><input type="number" id="profSleepGoal" step="0.25" value="7.5" /></label>
+                <label class="field"><span data-i18n="health.baseline">Заметки</span><textarea id="profBaseline" rows="2"></textarea></label>
+                <button type="submit" class="btn primary" data-i18n="health.saveProfile">Сохранить</button>
+                <p class="muted tiny" id="profileBmiLine"></p>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 data-i18n="health.checkin">Чек-ин</h2>
+                <input type="date" id="condLogDate" />
+              </div>
+              <form id="conditionForm" class="compose condition-form">
+                <div class="compose-row cond-row-2">
+                  <label class="field"><span id="condWeightLabel" data-i18n="health.weightKg">Вес</span><input type="number" id="condWeight" step="0.1" /></label>
+                  <label class="field"><span data-i18n="health.sleepH">Сон ч</span><input type="number" id="condSleep" step="0.25" /></label>
+                </div>
+                <div class="scale-grid">
+                  <label class="field scale-field"><span data-i18n="health.energy">Энергия</span> <em id="vEnergy">3</em><input type="range" id="condEnergy" min="1" max="5" value="3" /></label>
+                  <label class="field scale-field"><span data-i18n="health.mood">Настроение</span> <em id="vMood">3</em><input type="range" id="condMood" min="1" max="5" value="3" /></label>
+                  <label class="field scale-field"><span data-i18n="health.stress">Стресс</span> <em id="vStress">3</em><input type="range" id="condStress" min="1" max="5" value="3" /></label>
+                  <label class="field scale-field"><span data-i18n="health.focus">Фокус</span> <em id="vFocus">3</em><input type="range" id="condFocus" min="1" max="5" value="3" /></label>
+                </div>
+                <input type="hidden" id="condSleepQ" value="3" />
+                <input type="hidden" id="condAnxiety" value="3" />
+                <input type="hidden" id="condBody" value="3" />
+                <input type="hidden" id="condSteps" />
+                <input type="hidden" id="condExercise" />
+                <input type="hidden" id="condWater" />
+                <input type="hidden" id="condCaffeine" />
+                <input type="hidden" id="condAlcohol" />
+                <label class="field"><span data-i18n="health.thoughts">Заметки</span><textarea id="condThoughts" rows="2"></textarea></label>
+                <textarea id="condNotes" rows="1" hidden></textarea>
+                <button type="submit" class="btn primary" data-i18n="health.saveCheckin">Сохранить</button>
+              </form>
+            </div>
+          </div>
+          <div class="card" style="margin-top:0.85rem">
+            <div class="card-head"><h2 data-i18n="health.history">История</h2></div>
+            <div class="cond-history-wrap">
+              <table class="cond-table"><thead><tr><th>Date</th><th>Σ</th><th>Mind</th><th>Wt</th><th>Sleep</th><th>E</th><th>M</th><th>S</th><th>F</th><th>Notes</th></tr></thead>
+              <tbody id="condHistoryBody"></tbody></table>
+            </div>
+            <p class="empty muted" id="condHistoryEmpty" data-i18n="health.historyEmpty"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer muted"><span data-i18n="footer"></span></footer>
+    </div>
+  </div>
+
+  <button type="button" class="fab-feedback" id="feedbackOpenBtn">
+    <span class="fab-feedback-icon">✎</span>
+    <span class="fab-feedback-label" data-i18n="fb.fab">Флаг</span>
+    <span class="fab-feedback-badge" id="feedbackBadge" hidden>0</span>
+  </button>
+
+  <dialog id="guideDialog" class="guide-dialog">
+    <div class="dialog-form guide-dialog-form">
+      <div class="more-drawer-head">
+        <strong data-i18n="tab.guide">Справка</strong>
+        <button type="button" class="btn ghost btn-sm" id="guideDialogClose">×</button>
+      </div>
+      <div class="card guide-card" id="guideBody"></div>
+    </div>
+  </dialog>
+
+  <dialog id="feedbackDialog" class="feedback-dialog">
+    <form id="feedbackForm" class="dialog-form">
+      <h3 data-i18n="fb.title">Отметить неточность</h3>
+      <p class="muted tiny" data-i18n="fb.help"></p>
+      <label><span data-i18n="fb.kind"></span>
+        <select id="fbKind">
+          <option value="text" data-i18n="fb.kindText"></option>
+          <option value="translation" data-i18n="fb.kindTr"></option>
+          <option value="ui" data-i18n="fb.kindUi"></option>
+          <option value="bug" data-i18n="fb.kindBug"></option>
+          <option value="other" data-i18n="fb.kindOther"></option>
+        </select>
+      </label>
+      <label><span data-i18n="fb.where"></span><input type="text" id="fbWhere" maxlength="200" data-i18n-placeholder="fb.wherePh" /></label>
+      <label><span data-i18n="fb.wrong"></span><textarea id="fbWrong" rows="3" required maxlength="2000" data-i18n-placeholder="fb.wrongPh"></textarea></label>
+      <label><span data-i18n="fb.better"></span><textarea id="fbBetter" rows="2" maxlength="2000" data-i18n-placeholder="fb.betterPh"></textarea></label>
+      <label><span data-i18n="fb.note"></span><input type="text" id="fbNote" maxlength="500" data-i18n-placeholder="fb.notePh" /></label>
+      <p class="muted tiny" id="fbContextPreview"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="fbListBtn" data-i18n="fb.list"></button>
+        <button type="button" class="btn ghost" id="fbCancel" data-i18n="fb.cancel"></button>
+        <button type="submit" class="btn primary" data-i18n="fb.save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="feedbackListDialog" class="feedback-dialog feedback-list-dialog">
+    <div class="dialog-form">
+      <h3 data-i18n="fb.listTitle"></h3>
+      <p class="muted tiny" data-i18n="fb.listHelp"></p>
+      <div class="fb-list-actions">
+        <button type="button" class="btn primary" id="fbExportBtn" data-i18n="fb.export"></button>
+        <button type="button" class="btn" id="fbClearFixedBtn" data-i18n="fb.clearFixed"></button>
+        <button type="button" class="btn ghost" id="fbListClose" data-i18n="fb.close"></button>
+      </div>
+      <ul class="fb-list" id="feedbackList"></ul>
+      <p class="empty muted" id="feedbackListEmpty" data-i18n="fb.empty"></p>
+    </div>
+  </dialog>
+
+  <script src="vendor/pdfjs/pdf.min.js"></script>
+  <script src="vendor/jszip/jszip.min.js"></script>
+  <script src="js/books-formats.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-25.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/severyanin.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/wisdom-25.js"></script>
+  <script src="js/condition.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/books.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/senko-gallery.js"></script>
+  <script src="js/senko-speech.js"></script>
+  <script src="js/senko-speech-ru.js"></script>
+  <script src="js/senko-condition.js"></script>
+  <script src="js/companion.js"></script>
+  <script src="js/app-25.js"></script>
+</body>
+</html>

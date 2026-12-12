@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TimeNest — Honest review &amp; suggestions</title>
+  <style>
+    :root {
+      --bg: #f4ebe0;
+      --card: #fffaf4;
+      --ink: #2a1f18;
+      --muted: #8a7262;
+      --line: rgba(196, 106, 56, 0.22);
+      --fox: #e8955a;
+      --fox-deep: #c46a38;
+      --ok: #3d7a4a;
+      --warn: #b8860b;
+      --bad: #a84838;
+      --soft: rgba(232, 149, 90, 0.14);
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+      --radius: 14px;
+      --shadow: 0 10px 36px rgba(90, 50, 20, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(232, 149, 90, 0.18), transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, rgba(196, 106, 56, 0.1), transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fox-deep);
+      background: var(--soft);
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.55rem, 4vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .meta {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .meta span {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      background: rgba(255,255,255,0.5);
+    }
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+    @media (max-width: 640px) {
+      .grades { grid-template-columns: 1fr; }
+    }
+    .grade {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: #fff;
+    }
+    .grade b {
+      display: block;
+      font-size: 1.5rem;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+      color: var(--fox-deep);
+    }
+    .grade small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.5rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 0.98rem;
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    ul, ol {
+      margin: 0 0 0.75rem;
+      padding-left: 1.2rem;
+    }
+    li { margin: 0.3rem 0; }
+    li strong { color: var(--ink); }
+    .lead {
+      font-size: 1.05rem;
+      border-left: 3px solid var(--fox);
+      padding-left: 0.85rem;
+      color: var(--ink);
+    }
+    .good { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 0.5rem 0 0.25rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .prio {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--fox-deep);
+    }
+    .prio.p0 { background: rgba(168, 72, 56, 0.12); color: var(--bad); }
+    .prio.p1 { background: rgba(184, 134, 11, 0.15); color: #8a6500; }
+    .prio.p2 { background: rgba(61, 122, 74, 0.12); color: var(--ok); }
+    .box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+    .box strong { color: var(--fox-deep); }
+    footer.note {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(0,0,0,0.05);
+      padding: 0.05em 0.3em;
+      border-radius: 4px;
+    }
+    .checklist label {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed var(--line);
+      cursor: pointer;
+    }
+    .checklist label:last-child { border-bottom: 0; }
+    .checklist input { margin-top: 0.3rem; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Internal review · brutal honesty</div>
+      <h1>TimeNest — suggestions &amp; fixes</h1>
+      <p class="sub">
+        A clean export of the product and engineering review for your decision-making.
+        Not a roast of you — a clear-eyed look at the app as it exists today.
+      </p>
+      <div class="meta">
+        <span>App: TimeNest · 2.5/8</span>
+        <span>Audience: private / personal</span>
+        <span>Tone: honest, actionable</span>
+      </div>
+      <div class="grades">
+        <div class="grade">
+          <b>B+</b>
+          <small>Personal lab with charm</small>
+        </div>
+        <div class="grade">
+          <b>C</b>
+          <small>As a “product to show strangers”</small>
+        </div>
+        <div class="grade">
+          <b>C+</b>
+          <small>Engineering hygiene</small>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Bottom line</h2>
+      <p class="lead">
+        You built a <strong>fun, personal, ambitious prototype</strong> — not a polished product.
+        That’s excellent if it’s <em>your</em> tool. It’s a problem if you treat it as finished.
+      </p>
+      <p>
+        The 2.5/8 spine (goals → day cubes → monsters → resources → focus), local-only storage,
+        Senko, and a surprisingly real book reader are real strengths.
+        The cost is <strong>feature bloat without a ruthless daily loop</strong>, dead GTD code still in the tree,
+        and a reader that may be 40% of complexity for a time app.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. What’s actually good</h2>
+      <ol>
+        <li><strong>Clear spine after 2.5/8</strong> — better than random productivity soup.</li>
+        <li><strong>Local-only</strong> — right privacy and complexity tradeoff for a solo app.</li>
+        <li><strong>Senko</strong> — the only reason this isn’t “yet another todo.” The mean-but-caring health voice is sticky.</li>
+        <li><strong>Books</strong> — went from PDF dump to formats, focus mode, page/scroll, mouse modes. More than most hobby apps ship.</li>
+        <li><strong>Principles over hacks</strong> — happiness point, dead horses, zone of responsibility, desire scores. On-theme.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>3. What’s weak / wrong</h2>
+
+      <h3 class="bad">3.1 Feature bloat without a daily loop</h3>
+      <p>
+        Life goals, year goals, desire, assertations, willingness, zones, easy wins, dead horses,
+        four resources, health analytics, full e-reader, huge outfit pack, feedback flags…
+        Opening the app still doesn’t answer: <em>what do I do in the next 30 seconds?</em>
+      </p>
+      <p><strong>Fix:</strong> one home script — assertation → 1–3 “mine” tasks → one hard block → start focus. Everything else secondary.</p>
+
+      <h3 class="bad">3.2 Dead code rot</h3>
+      <p>
+        <code>app.js</code>, <code>frameworks.js</code>, large parts of old <code>i18n.js</code>, GTD-era speech/wisdom still ship.
+        You’re half-maintaining two apps. That will bite every refactor.
+      </p>
+
+      <h3 class="warn">3.3 Books may be the wrong weight</h3>
+      <p>
+        Great reader. Heavy for a time app. Either isolate it as a proud side feature with a clear boundary,
+        or later cut exotic formats and keep PDF + TXT + FB2 if the goal is <em>manage time</em>, not <em>be Kindle</em>.
+      </p>
+
+      <h3 class="warn">3.4 No real weekly review</h3>
+      <p>
+        Day audit exists; the Severyanin loop needs “where did the cubes go this week?”
+        Without it, lists feel productive and change little.
+      </p>
+
+      <h3 class="warn">3.5 Health is spicy, not always useful</h3>
+      <p>
+        Roasts entertain. After “sleep is trash,” there should be one suggested action you can one-tap into Day.
+        Roast without a next step risks becoming ambient shame.
+      </p>
+
+      <h3 class="warn">3.6 Mobile is probably cramped</h3>
+      <p>Senko stage + many tabs + dense reader chrome = desktop-first toy unless you reflow hard.</p>
+
+      <h3 class="bad">3.7 Fragile storage story</h3>
+      <p>
+        localStorage + IndexedDB, no single export of full life data (goals, day, condition).
+        Clear site data = emotional damage. Feedback JSON export is not enough.
+      </p>
+
+      <h3>3.8 i18n polish debt</h3>
+      <p>Parallel EN/RU, dual dictionaries, occasional awkward phrasing. Usable, not pristine.</p>
+
+      <h3>3.9 Book files in the repo</h3>
+      <p>
+        Shipping full commercial books in the project folder is fine for <strong>private personal use</strong> on your machine.
+        Do not distribute that folder. (Not legal advice — just common sense.)
+      </p>
+
+      <h3>3.10 Senko’s edge</h3>
+      <p>
+        “Fat failure” energy is funny when you’re in the mood. Over weeks it can sour.
+        Keep the bite; always pair roast → concrete fix.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>4. Highest-ROI work (priority order)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Prio</th>
+            <th>Action</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="prio p0">P0</span></td>
+            <td>Export / import <strong>all</strong> app data as one JSON</td>
+            <td>Protects goals, day, health, prefs from browser wipe</td>
+          </tr>
+          <tr>
+            <td><span class="prio p0">P0</span></td>
+            <td>Remove or quarantine dead GTD stack (<code>app.js</code>, old frameworks path)</td>
+            <td>Stops dual-app confusion and silent bugs</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>Single “Today” launcher on open</td>
+            <td>Turns the app into a habit, not a museum</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>Weekly cube / monster report</td>
+            <td>Closes the 2.5/8 feedback loop</td>
+          </tr>
+          <tr>
+            <td><span class="prio p1">P1</span></td>
+            <td>Health roast → “Add to Day” CTA</td>
+            <td>Makes Senko useful, not only mean</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>Cap or isolate Books scope</td>
+            <td>Protects product focus</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>Collapse tabs (e.g. Monsters → Day, Resources → Goals)</td>
+            <td>Fewer dead rooms</td>
+          </tr>
+          <tr>
+            <td><span class="prio p2">P2</span></td>
+            <td>PWA / offline checklist, icons, open path</td>
+            <td>Less friction than hunting a local server</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>5. Suggested “Today” loop (product sketch)</h2>
+      <ol>
+        <li>Open app → land on <strong>Day</strong> (or a Today strip), not a wall of tabs.</li>
+        <li>Show assertation + optional “I am willing.”</li>
+        <li>List only open <strong>mine</strong> tasks (cap 5).</li>
+        <li>One protected block reminder (or create one in a tap).</li>
+        <li>Big button: <strong>Start focus</strong>.</li>
+        <li>Optional: Senko one-liner from health if yesterday was rough.</li>
+      </ol>
+      <div class="box">
+        <strong>Rule:</strong> if a feature never appears in this loop, it can live one click deeper — or die.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>6. Strategic choice (answer this first)</h2>
+      <p>
+        <strong>Do you open TimeNest every day to change behavior, or to play with features?</strong>
+      </p>
+      <ul>
+        <li><strong>Behavior</strong> → cut ~30% of surface area; sharpen Today, week audit, backup.</li>
+        <li><strong>Play</strong> → lean into Senko, books, outfits; stop pretending it’s pure productivity.</li>
+      </ul>
+      <p>Both are valid. Mixing both forever is how apps die of kindness.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Review checklist (for you)</h2>
+      <p class="sub" style="margin-bottom:0.75rem;color:var(--muted)">
+        Tick what you agree with. Use this as a decision sheet, not homework from a stranger.
+      </p>
+      <div class="checklist">
+        <label><input type="checkbox" /> I want a single daily entry path (Today loop).</label>
+        <label><input type="checkbox" /> Full data export/import is more important than new features.</label>
+        <label><input type="checkbox" /> Delete or archive the old GTD app code.</label>
+        <label><input type="checkbox" /> Books should stay full-featured (reader is core for me).</label>
+        <label><input type="checkbox" /> Books should be simplified or secondary.</label>
+        <label><input type="checkbox" /> Add weekly cube / chronophage report.</label>
+        <label><input type="checkbox" /> Soften Senko’s body language; keep the bite elsewhere.</label>
+        <label><input type="checkbox" /> Keep the spicy fox wife tone; just always add a fix CTA.</label>
+        <label><input type="checkbox" /> Collapse tabs next.</label>
+        <label><input type="checkbox" /> Mobile layout is a real priority for me.</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>8. Recommended next engineering move</h2>
+      <p>
+        Not more features. The most honest next build is:
+      </p>
+      <ol>
+        <li><strong>Full backup / restore</strong> (state + books metadata; books binaries optional/zip).</li>
+        <li><strong>Dead code purge</strong> of the pre-2.5/8 path.</li>
+        <li><strong>Today launcher</strong> so the front door is obvious.</li>
+      </ol>
+      <p style="margin-top:0.75rem;color:var(--muted);font-size:0.92rem">
+        When you’re ready, point an agent (or yourself) at those three only.
+      </p>
+    </section>
+
+    <footer class="note">
+      TimeNest review export · generated for local review · open this file in any browser<br />
+      Path: <code>time-nest/docs/timenest-review.html</code>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,870 @@
+/* ═══════════════════════════════════════════════════════════
+   TimeNest shell v2 — hub + companion strip + More
+   Loaded after style.css. Owns layout; skins = accents only.
+   ═══════════════════════════════════════════════════════════ */
+
+body.shell-v2 {
+  --shell-max: 720px;
+  --shell-stage-max: 1100px;
+  --shell-pad-x: 1.25rem;
+  --shell-pad-y: 0.65rem;
+  --shell-gap: 0.65rem;
+  /* strip portrait — larger so Senko is readable */
+  --companion-avatar: 5.5rem;
+  --shell-topbar-h: 3.5rem;
+  --card-pad-x: 1.15rem;
+  --card-pad-y: 1.05rem;
+}
+
+body.shell-v2 .app-shell {
+  width: min(var(--shell-max), calc(100% - var(--shell-pad-x)));
+  margin: 0 auto;
+  padding: var(--shell-pad-y) 0 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-gap);
+  grid-template-columns: unset;
+  max-width: none;
+}
+
+/* Top bar */
+body.shell-v2 .shell-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.35rem 0.15rem;
+  margin: 0;
+  border: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+body.shell-v2 .brand h1 {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+body.shell-v2 .brand-sub {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+body.shell-v2 .goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  background: var(--card-solid, var(--card));
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.shell-v2 .goal-chip-val {
+  font-family: var(--mono);
+  color: var(--accent-deep);
+}
+
+body.shell-v2 .goal-chip.is-met {
+  border-color: var(--ok, #5d9b6e);
+  box-shadow: 0 0 0 1px rgba(93, 155, 110, 0.25);
+}
+
+body.shell-v2 .goal-chip-label {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Goal card only when opened from chip */
+body.shell-v2 #goalCard:not([hidden]) {
+  order: 0;
+}
+
+/* ── Companion strip (default) ── */
+body.shell-v2 .senko-stage {
+  position: relative;
+  top: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  overflow: visible;
+}
+
+body.shell-v2 .senko-avatar-btn {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 14px;
+}
+
+body.shell-v2 .senko-avatar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+body.shell-v2 .senko-portrait-wrap {
+  width: var(--companion-avatar);
+  height: var(--companion-avatar);
+  aspect-ratio: 1;
+  margin: 0;
+}
+
+body.shell-v2 .companion-img {
+  width: var(--companion-avatar);
+  height: var(--companion-avatar);
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 12px;
+  display: block;
+}
+
+body.shell-v2 .senko-glow {
+  display: none;
+}
+
+body.shell-v2 .companion-body {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 0.15rem 0.1rem 0.15rem 0;
+}
+
+body.shell-v2 .companion-name-row {
+  justify-content: flex-start;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+body.shell-v2 .companion-name {
+  font-size: 0.95rem;
+}
+
+body.shell-v2 .outfit-label {
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+body.shell-v2 .senko-outfits-link {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+body.shell-v2 .companion-line {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  max-height: 2.9em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-align: left;
+}
+
+/* Companion off */
+body.shell-v2.companion-off .senko-stage {
+  display: none !important;
+}
+
+/* Companion full stage (wide + side column) */
+body.shell-v2.companion-stage .app-shell {
+  width: min(var(--shell-stage-max), calc(100% - var(--shell-pad-x)));
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  grid-template-areas:
+    "top top"
+    "senko app";
+  gap: 0.85rem 1rem;
+  align-items: start;
+}
+
+body.shell-v2.companion-stage .shell-topbar {
+  grid-area: top;
+}
+
+body.shell-v2.companion-stage .senko-stage {
+  grid-area: senko;
+  position: sticky;
+  top: 3.5rem;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.85rem;
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+}
+
+body.shell-v2.companion-stage .senko-portrait-wrap,
+body.shell-v2.companion-stage .companion-img {
+  width: min(100%, 240px);
+  height: auto;
+  aspect-ratio: 3/4;
+  max-height: 280px;
+}
+
+body.shell-v2.companion-stage .companion-body {
+  text-align: center;
+  width: 100%;
+}
+
+body.shell-v2.companion-stage .companion-name-row {
+  justify-content: center;
+}
+
+body.shell-v2.companion-stage .companion-line {
+  text-align: center;
+  -webkit-line-clamp: 4;
+  max-height: none;
+}
+
+body.shell-v2.companion-stage .app {
+  grid-area: app;
+}
+
+body.shell-v2.companion-stage .senko-outfits-link {
+  margin-left: 0;
+}
+
+/* App column */
+body.shell-v2 .app {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+/* Primary nav */
+body.shell-v2 .primary-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.shell-v2 .primary-tabs .tab {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.shell-v2 .primary-tabs .tab.active {
+  background: var(--ink);
+  color: var(--card-solid, #fffaf4);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+body.shell-v2 .primary-tabs .tab-more.active {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-color: var(--line-bright);
+}
+
+[data-theme="dark"] body.shell-v2 .primary-tabs .tab.active,
+body.shell-v2[data-theme="dark"] .primary-tabs .tab.active {
+  background: var(--fox);
+  border-color: var(--fox);
+  color: #1a120c;
+}
+
+/* html has data-theme, not body */
+html[data-theme="dark"] body.shell-v2 .primary-tabs .tab.active {
+  background: var(--fox);
+  border-color: var(--fox);
+  color: #1a120c;
+}
+
+/* More drawer */
+.more-drawer {
+  margin: -0.35rem 0 0.85rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-solid, var(--card));
+}
+
+.more-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.more-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.more-item:hover,
+.more-item:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
+/* Today hero full width in shell */
+body.shell-v2 .today-hero {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+body.shell-v2 .today-start-btn {
+  background: var(--fox);
+  border-color: var(--fox);
+  color: #1a120c;
+}
+
+body.shell-v2 .footer {
+  opacity: 0.65;
+  font-size: 0.75rem;
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+/* Outfit dialog */
+.outfit-dialog {
+  width: min(480px, calc(100vw - 1.5rem));
+  max-height: min(90vh, 720px);
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  padding: 0;
+  background: var(--card-solid);
+  color: var(--ink);
+}
+
+.outfit-dialog::backdrop {
+  background: rgba(12, 10, 8, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.outfit-drawer-form {
+  padding: 1rem 1.1rem 1.15rem;
+  max-height: min(90vh, 720px);
+  overflow: auto;
+}
+
+.outfit-drawer-form .outfit-bar {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0.5rem 0;
+}
+
+/* Focus immersion — calm timer, full usable width (no squeeze) */
+body.shell-v2.focus-immersive .shell-topbar .skin-select-wrap,
+body.shell-v2.focus-immersive .shell-topbar .theme-toggle,
+body.shell-v2.focus-immersive .shell-topbar .goal-chip,
+body.shell-v2.focus-immersive .shell-topbar .streak-pill,
+body.shell-v2.focus-immersive .primary-tabs,
+body.shell-v2.focus-immersive .more-drawer,
+body.shell-v2.focus-immersive .fab-feedback,
+body.shell-v2.focus-immersive .footer,
+body.shell-v2.focus-immersive .skin-blurb,
+body.shell-v2.focus-immersive .senko-stage {
+  display: none !important;
+}
+
+/* Keep normal shell width — never force a tiny column */
+body.shell-v2.focus-immersive .app-shell,
+body.shell-v2.focus-immersive.companion-stage .app-shell {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--shell-max), calc(100% - var(--shell-pad-x)));
+  max-width: none;
+  grid-template-columns: unset;
+  grid-template-areas: none;
+}
+
+body.shell-v2.focus-immersive .app {
+  width: 100%;
+  max-width: none;
+}
+
+body.shell-v2.focus-immersive #panel-focus .help-box,
+body.shell-v2.focus-immersive #panel-focus .panel-intro {
+  display: none;
+}
+
+body.shell-v2.focus-immersive .focus-card {
+  width: 100%;
+  max-width: min(24rem, 100%);
+  margin: 0.5rem auto 0;
+  padding: 1.15rem 1rem 1.35rem;
+  box-sizing: border-box;
+}
+
+body.shell-v2.focus-immersive .focus-card h2 {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+body.shell-v2.focus-immersive .timer-ring {
+  width: min(200px, 58vw);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.shell-v2.focus-immersive .timer-controls,
+body.shell-v2.focus-immersive .timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+body.shell-v2.focus-immersive .timer-controls .btn {
+  flex: 0 1 auto;
+  min-width: 5.5rem;
+}
+
+body.shell-v2.focus-immersive .stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  width: 100%;
+}
+
+/* App column — no card chrome around the whole stage */
+body.shell-v2 .app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+body.shell-v2 .skin-blurb {
+  display: none;
+}
+
+/* Breathing room: text never hugs borders */
+body.shell-v2 .card {
+  padding: var(--card-pad-y) var(--card-pad-x);
+}
+
+body.shell-v2 .today-hero {
+  padding: 1.2rem 1.25rem 1.35rem;
+  box-sizing: border-box;
+}
+
+body.shell-v2 .task-item,
+body.shell-v2 .block-item,
+body.shell-v2 .project-item {
+  padding: 0.75rem 0.9rem;
+  gap: 0.7rem;
+}
+
+body.shell-v2 .task-check {
+  gap: 0.6rem;
+  padding-right: 0.15rem;
+}
+
+body.shell-v2 .compose input[type="text"],
+body.shell-v2 .compose input[type="date"],
+body.shell-v2 .compose input[type="time"],
+body.shell-v2 .compose input[type="number"],
+body.shell-v2 .compose select,
+body.shell-v2 .compose textarea {
+  padding: 0.6rem 0.8rem;
+}
+
+body.shell-v2 .help-box,
+body.shell-v2 .panel-intro {
+  padding: 0.75rem 0.95rem;
+  box-sizing: border-box;
+}
+
+body.shell-v2 .more-item {
+  padding: 0.6rem 0.75rem;
+}
+
+body.shell-v2 .stat {
+  padding: 0.65rem 0.75rem;
+}
+
+body.shell-v2 .assert-line,
+body.shell-v2 .today-assert {
+  padding-inline: 0.1rem;
+}
+
+body.shell-v2 .week-review-card,
+body.shell-v2 .senko-roast {
+  padding: var(--card-pad-y) var(--card-pad-x);
+}
+
+body.shell-v2 .senko-roast-line {
+  padding: 0.15rem 0.1rem 0.35rem;
+}
+
+body.shell-v2 .health-cta-task {
+  padding: 0.15rem 0.1rem;
+}
+
+/* Calm skins still need side padding (no flush-to-edge text) */
+html[data-skin="minimal"] body.shell-v2 .today-hero,
+html[data-skin="minifox"] body.shell-v2 .today-hero {
+  padding: 0.85rem 1rem 1.15rem;
+}
+
+html[data-skin="minimal"] body.shell-v2 .today-tasks-block .task-item,
+html[data-skin="minifox"] body.shell-v2 .today-tasks-block .task-item {
+  padding: 0.7rem 0.35rem;
+}
+
+html[data-skin="minimal"] body.shell-v2 .today-add-form input[type="text"],
+html[data-skin="minifox"] body.shell-v2 .today-add-form input[type="text"] {
+  padding: 0.55rem 0.35rem;
+}
+
+.more-item.is-primary-mode {
+  opacity: 0.55;
+}
+
+/* ── Week review 2.5/8 ── */
+.week-review-card .card-head {
+  align-items: flex-start;
+}
+.week-due-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(184, 134, 11, 0.18);
+  color: #8a6500;
+  white-space: nowrap;
+}
+.week-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 4.5rem;
+  margin: 0.75rem 0 0.85rem;
+  padding: 0 0.15rem;
+}
+.week-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.week-bar-fill {
+  width: 100%;
+  max-width: 1.6rem;
+  height: var(--h, 20%);
+  border-radius: 6px 6px 3px 3px;
+  background: var(--line);
+  transition: height 0.2s ease;
+}
+.week-bar.is-met .week-bar-fill {
+  background: var(--fox, #e8955a);
+}
+.week-bar.is-partial .week-bar-fill {
+  background: color-mix(in srgb, var(--fox, #e8955a) 45%, var(--line));
+}
+.week-bar.is-empty .week-bar-fill {
+  height: 6px !important;
+  opacity: 0.55;
+}
+.week-bar-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.week-stats-row {
+  margin-bottom: 0.5rem;
+}
+.week-extra {
+  margin: 0 0 0.55rem;
+  line-height: 1.4;
+}
+.week-insight {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.week-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.today-week-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: left;
+}
+.today-week-pill:hover,
+.today-week-pill:focus-visible {
+  background: var(--accent-soft, rgba(232, 149, 90, 0.12));
+  outline: none;
+}
+.today-week-pill.is-due {
+  border-color: rgba(184, 134, 11, 0.45);
+  box-shadow: 0 0 0 1px rgba(184, 134, 11, 0.12);
+}
+.today-week-pill-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.today-week-pill-val {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--accent-deep, var(--fox-deep, #c46a38));
+}
+
+/* Collapsed rooms: monsters under Day, resources under Goals */
+.day-monsters-block .panel-intro,
+.goals-resources-block .panel-intro {
+  margin-bottom: 0.65rem;
+}
+
+.guide-dialog {
+  width: min(560px, calc(100vw - 1.5rem));
+  max-height: min(90vh, 720px);
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  padding: 0;
+  background: var(--card-solid, var(--card));
+  color: var(--ink);
+}
+.guide-dialog::backdrop {
+  background: rgba(12, 10, 8, 0.55);
+  backdrop-filter: blur(4px);
+}
+.guide-dialog-form {
+  padding: 0.85rem 1rem 1.1rem;
+  max-height: min(90vh, 720px);
+  overflow: auto;
+}
+.guide-dialog-form .guide-card {
+  border: 0;
+  box-shadow: none;
+  padding: 0.25rem 0 0;
+  background: transparent;
+}
+.guide-dialog-form .guide-card::before {
+  display: none;
+}
+
+/* Health roast → Day CTA */
+.health-cta {
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--line);
+}
+.health-cta-why {
+  margin: 0 0 0.35rem;
+}
+.health-cta-task {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.health-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+#healthCtaStatus {
+  margin: 0.45rem 0 0;
+}
+
+/* Day clock — elapsed / loose (Senko narrates) */
+.day-pulse {
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card-solid, var(--card)) 92%, var(--accent-soft, transparent));
+  box-sizing: border-box;
+}
+.day-pulse.card {
+  margin-top: 0;
+}
+.day-pulse-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+}
+.day-pulse-meter {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-deep, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+.day-pulse-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--fox, #e8955a);
+  transition: width 0.35s ease, background 0.2s ease;
+}
+.day-pulse-fill.is-mid {
+  background: color-mix(in srgb, var(--fox, #e8955a) 75%, #d4a03c);
+}
+.day-pulse-fill.is-late {
+  background: color-mix(in srgb, var(--fox, #e8955a) 40%, var(--danger, #c45c4a));
+}
+.day-pulse-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+.day-pulse-note {
+  margin: 0 0 0.45rem;
+  line-height: 1.35;
+}
+
+/* Backup in More drawer */
+.backup-panel {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+.backup-panel-head {
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+}
+.backup-panel > .muted {
+  margin: 0 0 0.55rem;
+}
+.backup-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  margin: 0 0 0.55rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+.backup-check input {
+  margin-top: 0.2rem;
+}
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+#backupStatus {
+  margin: 0.5rem 0 0;
+}
+
+/* Narrow phones */
+@media (max-width: 640px) {
+  body.shell-v2 {
+    --shell-pad-x: 0.75rem;
+  }
+  body.shell-v2 .app-shell {
+    width: calc(100% - var(--shell-pad-x));
+  }
+  body.shell-v2.companion-stage .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - var(--shell-pad-x));
+    grid-template-columns: unset;
+  }
+  body.shell-v2.companion-stage .senko-stage {
+    position: relative;
+    top: auto;
+    flex-direction: row;
+    max-height: none;
+  }
+  body.shell-v2 {
+    --companion-avatar: 4.75rem;
+  }
+  body.shell-v2.companion-stage .senko-portrait-wrap,
+  body.shell-v2.companion-stage .companion-img {
+    width: var(--companion-avatar);
+    height: var(--companion-avatar);
+    aspect-ratio: 1;
+    max-height: none;
+  }
+  body.shell-v2 .goal-chip-label {
+    display: none;
+  }
+  body.shell-v2 .today-hero,
+  body.shell-v2 .card {
+    padding-left: 0.95rem;
+    padding-right: 0.95rem;
+  }
+}

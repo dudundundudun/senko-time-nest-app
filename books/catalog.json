@@ -1,0 +1,35 @@
+[
+  {
+    "id": "severyanin-25-8",
+    "title": "2.5/8",
+    "author": "Матвей Северянин",
+    "subtitle": "Как управлять временем и изменить свою жизнь",
+    "type": "pdf",
+    "src": "books/25-8-severyanin.pdf",
+    "bundled": true,
+    "lang": "ru",
+    "tags": ["time", "2.5/8"]
+  },
+  {
+    "id": "severyanin-wealth",
+    "title": "Твой путь к богатству",
+    "author": "Матвей Северянин",
+    "subtitle": "Как не работать и жить хорошо — ЖМД, зона ответственности, сбросить мёртвое",
+    "type": "pdf",
+    "src": "books/severyanin-path-to-wealth.pdf",
+    "bundled": true,
+    "lang": "ru",
+    "tags": ["desire", "action", "money"]
+  },
+  {
+    "id": "bishop-unfuck",
+    "title": "Unfu*k yourself",
+    "author": "Гэри Джон Бишоп",
+    "subtitle": "Парься меньше, живи больше — внутренний монолог и действие",
+    "type": "fb2",
+    "src": "books/bishop-unfuck-yourself.fb2",
+    "bundled": true,
+    "lang": "ru",
+    "tags": ["self-talk", "action", "willingness"]
+  }
+]
